@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề mục 2</title>
+
+<style>
+  body{
+    margin:0;
+    background:white;
+    font-family:Arial, sans-serif;
+    background:
+  radial-gradient(ellipse at 12% 18%, rgba(255,215,235,0.9) 0 12%, transparent 45%),
+  radial-gradient(ellipse at 82% 22%, rgba(255,250,210,0.85) 0 14%, transparent 48%),
+  radial-gradient(ellipse at 35% 85%, rgba(210,255,235,0.85) 0 16%, transparent 55%),
+  radial-gradient(ellipse at 95% 95%, rgba(230,240,255,0.8) 0 14%, transparent 50%),
+  linear-gradient(180deg, #fff6ef 0%, #f3fff8 60%, #effff7 100%);
+  }
+
+  /* Thanh player */
+  .player-bar{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:#5fa8ad;
+    padding:18px 0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:16px;
+    box-shadow:0 -4px 10px rgba(0,0,0,0.1);
+    z-index:30;
+  }
+
+  .circle-btn{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    border:none;
+    background:rgba(255,255,255,0.25);
+    backdrop-filter:blur(5px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:0.18s;
+  }
+
+  .circle-btn:hover{
+    background:rgba(255,255,255,0.4);
+    transform:scale(1.05);
+  }
+
+  .play-btn{
+    width:75px;
+    height:75px;
+    background:rgba(255,255,255,0.35);
+  }
+
+  .circle-btn svg{
+    width:26px;
+    height:26px;
+    fill:#083c3f;
+  }
+
+  .play-btn svg{
+    width:32px;
+    height:32px;
+  }
+
+  /* Fullscreen playlist overlay */
+  .playlist-overlay{
+    position:fixed;
+    inset:0; /* top:0; right:0; bottom:0; left:0; */
+    background:rgba(4,12,14,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 180ms ease;
+  }
+
+  .playlist-overlay.open{
+    display:flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.995); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* Playlist modal content */
+  .playlist-modal{
+    width:100%;
+    max-width:900px;
+    max-height:90%;
+    background:#ffffff;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  .playlist-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    border-bottom:1px solid rgba(8,60,63,0.06);
+    background:linear-gradient(90deg, rgba(95,168,173,0.03), rgba(95,168,173,0.01));
+  }
+
+  .playlist-header h4{
+    margin:0;
+    color:#083c3f;
+    font-size:18px;
+  }
+
+  .close-btn{
+    background:transparent;
+    border:none;
+    font-size:20px;
+    cursor:pointer;
+    padding:8px;
+    border-radius:8px;
+  }
+
+  .close-btn:hover{
+    background:rgba(0,0,0,0.06);
+  }
+
+  .playlist-body{
+    padding:12px;
+    overflow:auto;
+    flex:1;
+  }
+
+  .playlist-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .playlist-list li{
+    padding:12px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    transition:0.12s;
+    background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0));
+  }
+
+  .playlist-list li:hover{
+    background:rgba(95,168,173,0.06);
+    transform: translateY(-1px);
+  }
+
+  .playlist-list li.active{
+    background:linear-gradient(90deg, rgba(95,168,173,0.12), rgba(95,168,173,0.06));
+    border-left:4px solid #08585a;
+  }
+
+  .track-info{
+    display:flex;
+    flex-direction:column;
+  }
+
+  .track-title{
+    font-weight:600;
+    color:#063233;
+  }
+
+  .track-sub{
+    font-size:12px;
+    color:#6b7a7a;
+  }
+
+  /* Main content styling (giữ giống trang chính) */
+  main{
+    padding-bottom:120px; /* cho chừa chỗ player */
+  }
+  .content_main{
+    margin-top: 40px;
+    text-align:center;
+  }
+  .content_main h1{
+    margin:8px 0;
+    color:#b30b0b;
+  }
+  .hero-img{
+    width:70%;
+    height:auto;
+    object-fit:cover;
+    margin-bottom:10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+  }
+  .content{
+    max-width:1000px;
+    margin:0 auto 60px;
+    padding:0 12px;
+  }
+  .content p{
+    font-style: italic;
+    text-indent: 1.5em;
+    margin:10px 5px;
+  }
+
+  /* Responsive */
+  @media(max-width:600px){
+    .circle-btn{width:38px;height:38px;}
+    .play-btn{width:64px;height:64px;}
+    .playlist-modal{max-width:100%; max-height:100%; border-radius:8px;}
+    .playlist-header h4{font-size:16px;}
+    .hero-img{height:auto;width: 100%;}
+  }
+</style>
+</head>
+
+<body>
+
+<div class="player-bar">
+
+  <!-- Previous -->
+  <button class="circle-btn" id="prev" title="Previous" aria-label="Previous">
+    <svg viewBox="0 0 24 24">
+      <polygon points="11,12 18,18 18,6"/>
+      <rect x="6" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Play -->
+  <button class="circle-btn play-btn" id="play" title="Play / Pause" aria-label="Play / Pause">
+    <svg id="playIcon" viewBox="0 0 24 24">
+      <polygon points="8,5 19,12 8,19"/>
+    </svg>
+  </button>
+
+  <!-- Next -->
+  <button class="circle-btn" id="next" title="Next" aria-label="Next">
+    <svg viewBox="0 0 24 24">
+      <polygon points="13,12 6,6 6,18"/>
+      <rect x="16" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Volume -->
+  <button class="circle-btn" id="volumeBtn" title="Mute" aria-label="Mute">
+    <svg viewBox="0 0 24 24">
+      <polygon points="3,9 7,9 12,5 12,19 7,15 3,15"/>
+      <path d="M16 8 Q20 12 16 16" stroke="#083c3f" stroke-width="2" fill="none"/>
+    </svg>
+  </button>
+
+  <!-- Repeat -->
+  <button class="circle-btn" id="repeat" title="Repeat current" aria-label="Repeat">
+    <svg viewBox="0 0 24 24">
+      <path d="M7 7h10v3l4-4-4-4v3H5v6" fill="#083c3f"/>
+      <path d="M17 17H7v-3l-4 4 4 4v-3h12v-6" fill="#083c3f"/>
+    </svg>
+  </button>
+
+  <!-- Menu -->
+  <button class="circle-btn" id="menuBtn" title="Menu / Playlist" aria-label="Menu / Playlist">
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="6" width="16" height="2"/>
+      <rect x="4" y="11" width="16" height="2"/>
+      <rect x="4" y="16" width="10" height="2"/>
+    </svg>
+  </button>
+
+</div>
+
+<main>
+  <div class="content_main">
+  </div>
+
+  <!-- ảnh bìa riêng cho đề mục 1 -->
+  <img class="hero-img" src="./4. Mảng ảnh 2/Mảng ảnh 2.png" alt="Đề mục 1 - bìa">
+  <p style="text-align: center; color: red; font-weight: 700; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;font-size: clamp(10px, 5vw, 20px);">Mảng ảnh 2: VIỆT NAM- ĐẤT NƯỚC, CON NGƯỜI</p>
+  <div class="content">
+    
+    <div class="content">
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính mời thủ trưởng và các đồng chí tham quan Mảng ảnh 2: Việt Nam- Đất nước, con người.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đất nước Việt Nam không chỉ đẹp bởi núi sông gấm vóc, biển bạc, rừng vàng hay những di sản văn hóa được lưu truyền qua nhiều thế hệ, mà còn đẹp bởi truyền thống yêu nước, tinh thần đoàn kết, ý chí vượt qua mọi khó khăn và khát vọng vươn lên của dân tộc Việt Nam. Mảng ảnh này khái quát quá trình dựng nước và giữ nước của dân tộc; đồng thời là những hình ảnh của đất nước ta trong thời kỳ đổi mới.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Mảng ảnh bố trí thành 5 cụm:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 1: Hình ảnh chủ đề.<br>
+Cụm 2: Những dấu ấn lịch sử và văn hóa Việt Nam.<br>
+Cụm 3: 54 dân tộc anh em.<br>
+Cụm 4: Non sông Việt Nam tươi đẹp.<br>
+Cụm 5: Lãnh đạo chủ chốt của Đảng, Nhà nước nhiệm kỳ 2026 – 2031.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Mời các đồng chí tham quan từng cụm ảnh!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 1: Hình ảnh chủ đề. Nổi bật là bản đồ Việt Nam hình chữ S với hai quần đảo Trường Sa, Hoàng Sa thân yêu trên nền trống đồng Đông Sơn, biểu trưng cho nền văn hóa đậm đà bản sắc dân tộc; kết hợp hài hòa với bông sen cách điệu nhắc ta về câu hát:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;text-align:center;">
+“Tháp mười đẹp nhất bông sen,<br>
+Việt Nam đẹp nhất có tên Bác Hồ”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Một trong những mốc son chói lọi nhất trong lịch sử dân tộc ta là ngày 2/9/1945, tại quảng trường Ba Đình, Bác Hồ đọc bản “Tuyên ngôn độc lập”, khai sinh ra nước Việt Nam Dân chủ Cộng hòa, mở ra một trang lịch sử hào hùng của dân tộc; Bản Tuyên ngôn khẳng định đanh thép:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+“Nước Việt Nam có quyền hưởng tự do và độc lập và sự thật đã trở thành một nước tự do độc lập, toàn thể dân tộc Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mạng và của cải để giữ vững quyền tự do, độc lập ấy”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 2: Những dấu ấn lịch sử và văn hóa Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Hơn 4000 năm dựng nước và giữ nước, dân tộc ta đã trải qua những năm tháng hào hùng nhưng cũng lắm gian lao. Lịch sử ấy cũng là lời khẳng định cho ý chí vươn lên, những giá trị văn hóa tốt đẹp và sức sống trường tồn của cả một dân tộc. Những năm tháng ấy được khái quát trên biểu đồ với nền trống đồng và cột cờ Hà Nội, khẳng định nền độc lập, tự do và niềm tự hào dân tộc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Từ thuở dựng nước, Nhân dân ta đã đoàn kết, gắn bó bên nhau để chiến thắng ngoại xâm, khắc phục thiên tai. Hình ảnh khu Di tích lịch sử Đền Hùng thuộc thôn Cổ Tích, xã Hy Cương, thành phố Việt Trì, tỉnh Phú Thọ (nay là xã Hy Cương, tỉnh Phú Thọ), là nơi thờ cúng các vua Hùng đã có công dựng nước. Nhân dân ta lấy ngày 10/3 âm lịch hàng năm làm ngày giỗ Tổ và cùng nhau hành hương về thăm Đền Hùng để tưởng nhớ đến cội nguồn của tổ tiên:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;text-align:center;">
+“Dù ai đi ngược về xuôi<br>
+Nhớ ngày giỗ tổ mồng Mười tháng Ba”
+</p>
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cũng chưa có dân tộc nào như dân tộc Việt Nam, giành 2/3 chiều dài lịch sử để chống lại các cuộc ngoại xâm. Sau thất bại của An Dương Vương, nhà nước Âu Lạc sụp đổ, đất nước ta chính thức bị chế độ phong kiến phương Bắc đô hộ.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Năm 40 - Công Lịch, Hai Bà Trưng khởi nghĩa, tuy chỉ làm chủ đất nước được 3 năm, nhưng tiếng thơm còn vang vọng muôn đời về người phụ nữ Việt Nam “anh hùng, bất khuất, trung hậu, đảm đang”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đến năm 938, chiến thắng vang dội trên sông Bạch Đằng do Ngô Quyền lãnh đạo đã mở đầu kỷ nguyên độc lập của đất nước, chấm dứt thời kỳ Bắc thuộc gần 1.000 năm.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Năm 1075, trước âm mưu xâm lược của nhà Tống, Lý Thường Kiệt, vị danh tướng kiệt xuất của dân tộc, ông đã thực hiện chủ trương chủ động tiến công để phá thế chuẩn bị của địch.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đến năm 1077, ông xây dựng phòng tuyến kiên cố trên sông Như Nguyệt và chỉ huy quân dân Đại Việt đánh bại cuộc tiến công của quân Tống, bảo vệ vững chắc nền độc lập của đất nước. Và tại đây ông đã sáng tác bài thơ thần nổi tiếng “Nam quốc sơn hà”, đây được coi như bản “Tuyên ngôn đầu tiên” của dân tộc Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;text-align:center;">
+“Nam quốc sơn hà Nam đế cư<br>
+Tiệt nhiên định phận tại thiên thư<br>
+Như hà nghịch lỗ lai xâm phạm<br>
+Nhữ đẳng hành khan thủ bại hư”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;text-align:center;">
+Dịch nghĩa:<br><br>
+“Sông núi nước Nam, vua Nam ở<br>
+Rành rành định phận tại sách trời<br>
+Cớ sao lũ giặc sang xâm phạm<br>
+Chúng bay sẽ bị đánh tơi bời”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Năm 1418, khởi nghĩa Lam Sơn do Lê Lợi, Nguyễn Trãi lãnh đạo đã phát huy cao độ sức mạnh của Nhân dân, phát triển thành cuộc chiến tranh giải phóng dân tộc mang tính Nhân dân sâu sắc. Bài “Bình Ngô đại cáo” được coi là bản “Tuyên ngôn độc lập thứ hai” của dân tộc ta với lời khẳng định đanh thép:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+“... Từ Triệu, Đinh, Lý, Trần, bao đời dựng nền độc lập,<br>
+Cùng Hán, Đường, Tống, Nguyên mỗi bên hùng cứ một phương,<br>
+Tuy mạnh yếu từng lúc khác nhau,<br>
+Song hào kiệt đời nào cũng có”...
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đến thời đại Hồ Chí Minh, chúng ta đã đánh tan hai cuộc chiến tranh xâm lược của thực dân Pháp và đế quốc Mỹ, hai tên thực dân, đế quốc hùng mạnh, sừng sỏ bậc nhất thế giới.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Lịch sử dân tộc ta không chỉ ghi dấu những vị anh hùng, danh tướng kiệt xuất, mà còn được viết nên bởi sự hy sinh thầm lặng của hàng triệu người mẹ Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Hình ảnh tượng đài Bà mẹ Việt Nam anh hùng, được xây dựng theo nguyên mẫu Mẹ Việt Nam anh hùng Nguyễn Thị Thứ, 94 tuổi tại xã Điện Thắng, Điện Bàn, Quảng Nam (nay là Phường An Thắng, thành phố Đà Nẵng). Mẹ đã tiễn 9 người con, 1 con rể và 2 cháu ngoại lên đường chiến đấu và tất cả đều anh dũng hy sinh vì độc lập, tự do của Tổ quốc. Cuộc đời của mẹ là minh chứng sinh động cho đức hy sinh vô bờ bến của người mẹ Việt Nam. Đây là công trình tưởng niệm nhằm tri ân các Bà mẹ Việt Nam anh hùng và các Anh hùng liệt sỹ hy sinh cho sự nghiệp giải phóng dân tộc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tinh thần yêu nước của dân tộc Việt Nam được Hồ Chủ tịch đúc kết:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+“Dân ta có một lòng nồng nàn yêu nước, đó là một truyền thống quý báu của ta, từ xưa đến nay, mỗi khi Tổ quốc bị xâm lăng, thì tinh thần ấy lại sôi nổi, nó kết thành một làn sóng vô cùng mạnh mẽ, to lớn, nó lướt qua mọi sự nguy hiểm, khó khăn, nó nhấn chìm tất cả lũ bán nước và lũ cướp nước”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đối với mỗi cán bộ, chiến sĩ, đứng trước hình ảnh các anh hùng dân tộc là dịp để hun đúc lòng biết ơn, phát huy truyền thống “Uống nước nhớ nguồn”, “Đền ơn đáp nghĩa”, không ngừng rèn luyện bản lĩnh, phẩm chất và quyết tâm hoàn thành xuất sắc mọi nhiệm vụ được giao, xứng đáng với sự hy sinh của các thế hệ cha anh.
+</p>
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Không chỉ là một dân tộc anh hùng trong đấu tranh giải phóng dân tộc và bảo vệ Tổ quốc, Việt Nam còn là ngôi nhà chung của 54 dân tộc anh em, cùng đoàn kết, gắn bó, chung sức xây dựng và phát triển đất nước. Mỗi dân tộc đều có bản sắc văn hóa riêng, góp phần tạo nên nền văn hóa Việt Nam thống nhất trong đa dạng. Các đồng chí có thể tìm hiểu cụm ảnh thứ 3 để tìm hiểu về tên gọi, số dân và địa bàn cư trú của 54 dân tộc anh em trên khắp mọi miền Tổ quốc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tiếp theo mời các đồng chí đến cụm ảnh thứ 4, cùng đi dọc chiều dài đất nước, từ Văn Miếu – Quốc Tử Giám – Trường đại học đầu tiên của nước ta, đến Vịnh Hạ Long – Quảng Ninh di sản thiên nhiên của thế giới; ruộng bậc thang đẹp như một bức tranh trên vùng Tây Bắc; Cố đô Huế trầm mặc, cổ kính; thành phố Hồ Chí Minh, nơi Bác Hồ ra đi tìm đường cứu nước và nay đang là đầu tàu kinh tế, văn hóa của cả nước; hang Sơn Đoòng kỳ quan độc đáo của vùng đất Quảng Bình (nay là tỉnh Quảng Trị), một trong những hang động tự nhiên lớn nhất thế giới; cùng về Tây Nguyên hòa mình vào không gian văn hóa cồng chiêng – di sản văn hóa thế giới; về cùng với di tích Tháp Bà Ponagar của văn hóa Chăm ở Nha Trang – tỉnh Khánh Hòa; về miền Tây sông nước qua lễ hội đua ghe ngo truyền thống.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;text-align:center;">
+“... Có nơi đâu đẹp tuyệt vời,<br>
+Như sông, như núi, như người Việt Nam”...
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Bước vào thời kỳ đổi mới, đất nước ta đang bước vào kỷ nguyên mới, kỷ nguyên vươn mình của dân tộc, vị thế Việt Nam ngày càng được nâng cao trên trường quốc tế.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tiếp theo là hình ảnh của các đồng chí lãnh đạo Đảng, Nhà nước, Chính phủ, Quốc hội hiện nay gồm:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+1. Đồng chí Tô Lâm - Tổng Bí thư Ban Chấp hành Trung ương Đảng Cộng sản Việt Nam, Chủ tịch nước Cộng hoà xã hội chủ nghĩa Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+2. Đồng chí Lê Minh Hưng - Thủ tướng Chính phủ nước Cộng hoà xã hội chủ nghĩa Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+3. Đồng chí Trần Thanh Mẫn - Chủ tịch Quốc hội nước Cộng hoà xã hội chủ nghĩa Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+4. Đồng chí Trần Cẩm Tú - Thường trực Ban Bí thư Trung ương Đảng Cộng sản Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Chiến tranh đã để lại cho dân tộc ta những đau thương mất mát. Nhưng với tinh thần bất khuất, dân tộc ta dưới sự lãnh đạo của Đảng đã gây dựng nên thành quả vô cùng lớn lao. Tổ quốc ta sẽ mãi mãi độc lập, Nhân dân ta sẽ đời đời được tự do. Nhân dân được làm chủ đất nước của mình, cùng nhau ra sức xây dựng cuộc đời độc lập, tự do, hạnh phúc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Qua mảng ảnh “Việt Nam - Đất nước, Con người”, chúng ta đã được giới thiệu những nét khái quát nhất về lịch sử, truyền thống, văn hóa của dân tộc ta, thêm tự hào về một quê hương tươi đẹp và anh hùng. Từ đó, mỗi chúng ta trên cương vị chức trách được giao, phát huy truyền thống dân tộc, quân đội, phấn đấu trở thành người quân nhân cách mạng, xứng danh “Bộ đội Cụ Hồ”; xây dựng tinh thần yêu quê hương đất nước, yêu thương giống nòi, góp phần xây dựng và bảo vệ Tổ quốc, như Bác Hồ hằng mong ước.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đối với cán bộ, chiến sỹ Tiểu đoàn chúng ta phải có nhận thức đúng về lịch sử, truyền thống, văn hóa của dân tộc. Xây dựng tình yêu quê hương, đất nước, yêu mến đơn vị, tích cực học tập, rèn luyện, luôn sẵn sàng nhận và hoàn thành tốt mọi nhiệm vụ được giao.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Bên cạnh đó kiên quyết đấu tranh với các quan điểm, luận điệu sai trái của các thế lực thù địch phủ nhận lịch sử, truyền thống của dân tộc hay những văn hóa phẩm xấu độc, đồi trụy xâm nhập vào đơn vị, góp phần xây dựng đơn vị vững mạnh toàn diện, mẫu mực, tiêu biểu.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Xin được khép lại phần giới thiệu bằng những vần thơ đầy niềm tin và khát vọng của nhà thơ Tố Hữu:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;text-align:center;">
+"Tôi lại mơ bên Thái Bình Dương<br>
+Tổ quốc tôi như một thiên đường<br>
+Của muôn triệu anh hùng làm nên cuộc sống<br>
+Của tự do, hy vọng, tình thương."
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đó không chỉ là một ước mơ, mà còn là mục tiêu, là khát vọng và cũng là trách nhiệm của mỗi chúng ta hôm nay: tiếp tục chung sức, đồng lòng xây dựng đất nước Việt Nam hùng cường, phồn vinh, hạnh phúc; quyết tâm bảo vệ vững chắc Tổ quốc Việt Nam xã hội chủ nghĩa, để những giá trị của tự do, hòa bình, hy vọng và tình thương mãi mãi tỏa sáng trên quê hương Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Trân trọng cảm ơn thủ trưởng và các đồng chí đã tham quan Mảng ảnh 2: Việt Nam - Đất nước, con người.
+</p>
+
+</div>
+</main>
+
+<!-- Fullscreen Playlist Overlay -->
+<div class="playlist-overlay" id="playlistOverlay" aria-hidden="true" role="dialog" aria-label="Playlist">
+  <div class="playlist-modal" role="document" id="playlistModal">
+    <div class="playlist-header">
+      <h4>Playlist</h4>
+      <div>
+        <button class="close-btn" id="closeBtn" aria-label="Đóng playlist">✕</button>
+      </div>
+    </div>
+
+    <div class="playlist-body" id="playlistBody">
+      <ul class="playlist-list" id="trackList">
+        <!-- JS tạo danh sách -->
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Audio element -->
+<audio id="audio" preload="none"></audio>
+
+<script>
+/* === CHỈ SỬA / THÊM Ở ĐÂY: logic để trang biết mình đang ở mục nào và autoplay ===
+   Mọi HTML/CSS bên ngoài không thay đổi.
+*/
+
+/* Danh sách bài đầy đủ (giữ cấu trúc page giống file của bạn) */
+const tracks = [
+  // ví dụ: track 1 có page -> khi prev/next tới track 1 sẽ điều hướng
+  { title: "Giới thiệu tổng quan", src: "./audio/giới thiệu.wav", content:"Giới thiệu", page: "./gioithieu.html" },
+  { title: "Mảng ảnh 1: ĐẢNG CỘNG SẢN VIỆT NAM-NGƯỜI TỔ CHỨC VÀ LÃNH ĐẠO MỌI THẮNG LỢI CỦA CÁCH MẠNG VIỆT NAM", src: "./audio/mảng 1.wav", content:"Không gian khánh tiết", page: "./demuc1.html" },
+  { title: "Mảng ảnh 2: VIỆT NAM- ĐẤT NƯỚC, CON NGƯỜI",  src: "./audio/mảng 2.wav",  content:"Đề mục 1", page: "./demuc2.html" },
+  { title: "Mảng ảnh 3: CHỦ TỊCH HỒ CHÍ MINH- CUỘC ĐỜI VÀ SỰ NGHIỆP",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc3.html" },
+  { title: "Mảng ảnh 4: QUÂN ĐỘI TA TRUNG VỚI ĐẢNG, HIẾU VỚI DÂN, SẴN SÀNG CHIẾN ĐẤU, HY SINH VÌ ĐỘC LẬP TỰ DO CỦA TỔ QUỐC, VÌ CNXH; NHIỆM VỤ NÀO CŨNG HOÀN THÀNH, KHÓ KHĂN NÀO CŨNG VƯỢT QUA, KẺ THÙ NÀO CŨNG ĐÁNH THẮNG",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc4.html" },
+  { title: "Mảng ảnh 5: TUỔI TRẺ QUÂN ĐỘI PHẤN ĐẤU XỨNG DANH “BỘ ĐỘI CỤ HỒ” THỜI KỲ MỚI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc5.html" },
+  { title: "Mảng ảnh 6: ĐƠN VỊ CHÚNG TÔI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc6.html" },
+
+
+];
+
+/* DOM elements (không đổi) */
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const playIcon = document.getElementById("playIcon");
+const repeatBtn = document.getElementById("repeat");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const volumeBtn = document.getElementById("volumeBtn");
+const menuBtn = document.getElementById("menuBtn");
+
+const playlistOverlay = document.getElementById("playlistOverlay");
+const playlistModal = document.getElementById("playlistModal");
+const closeBtn = document.getElementById("closeBtn");
+const trackListEl = document.getElementById("trackList");
+
+let currentIndex = 0;
+let isRepeat = false;
+
+/* Helper: lấy tên file hiện tại (không bao gồm query string) */
+function currentFilename() {
+  const path = location.pathname;
+  const file = path.split('/').pop();
+  return file || 'index.html';
+}
+
+/* Helper: đọc query param */
+function getQueryParam(name) {
+  return new URLSearchParams(location.search).get(name);
+}
+
+/* Helper: thêm ?autoplay=1 nếu cần */
+function addAutoplayParam(page, autoplay) {
+  if (!autoplay) return page;
+  return page + (page.includes('?') ? '&' : '?') + 'autoplay=1';
+}
+
+/* --- render playlist (giữ giống cấu trúc ban đầu) --- */
+function renderPlaylist() {
+  trackListEl.innerHTML = "";
+  tracks.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.dataset.index = i;
+
+    const info = document.createElement("div");
+    info.className = "track-info";
+
+    const title = document.createElement("div");
+    title.className = "track-title";
+    title.textContent = t.title + (t.page ? " ▸" : "");
+
+    const sub = document.createElement("div");
+    sub.className = "track-sub";
+    sub.textContent = `Bài ${i+1}`;
+
+    info.appendChild(title);
+    info.appendChild(sub);
+
+    const btns = document.createElement("div");
+    btns.style.display = "flex";
+    btns.style.gap = "8px";
+    btns.style.alignItems = "center";
+
+    const playNow = document.createElement("button");
+    playNow.className = "circle-btn";
+    playNow.style.width = "40px";
+    playNow.style.height = "40px";
+    playNow.title = "Phát";
+    playNow.ariaLabel = "Phát";
+    playNow.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#083c3f;"><polygon points="8,5 19,12 8,19"/></svg>';
+    playNow.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      loadTrack(i, true);
+    });
+
+    btns.appendChild(playNow);
+    li.appendChild(info);
+    li.appendChild(btns);
+
+    li.addEventListener("click", () => {
+      const track = tracks[i];
+      if (track.page) {
+        // nếu có page -> điều hướng kèm autoplay để trang đích tự phát
+        window.location.href = addAutoplayParam(track.page, true);
+      } else {
+        loadTrack(i, true);
+        closePlaylist();
+      }
+    });
+
+    trackListEl.appendChild(li);
+  });
+}
+
+/* Highlight hiện tại */
+function highlightCurrent() {
+  const items = trackListEl.querySelectorAll("li");
+  items.forEach(li => li.classList.remove("active"));
+  const cur = trackListEl.querySelector(`li[data-index="${currentIndex}"]`);
+  if (cur) cur.classList.add("active");
+}
+
+/* Load track theo index */
+function loadTrack(index, playNow = false) {
+  if (index < 0 || index >= tracks.length) return;
+  currentIndex = index;
+  audio.src = tracks[currentIndex].src;
+  highlightCurrent();
+  if (playNow) {
+    audio.play().catch(()=>{/* bị chặn autoplay có thể xảy ra */});
+    setPlayIcon(true);
+  } else {
+    setPlayIcon(false);
+  }
+}
+
+/* Play/pause */
+function togglePlay() {
+  if (audio.paused) {
+    audio.play().catch(()=>{});
+    setPlayIcon(true);
+  } else {
+    audio.pause();
+    setPlayIcon(false);
+  }
+}
+
+/* Hiển thị icon play/pause */
+function setPlayIcon(playing) {
+  if (playing) {
+    playIcon.innerHTML = '<rect x="7" y="6" width="3" height="12"/><rect x="14" y="6" width="3" height="12"/>';
+  } else {
+    playIcon.innerHTML = '<polygon points="8,5 19,12 8,19"/>';
+  }
+}
+
+/* Prev/Next: wrap-around; nếu target có page -> điều hướng kèm autoplay */
+function prevTrack(){
+  let newIndex = currentIndex - 1;
+  if (newIndex < 0) newIndex = tracks.length - 1; // wrap to last
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+function nextTrack(){
+  let newIndex = currentIndex + 1;
+  if (newIndex >= tracks.length) newIndex = 0; // wrap to first
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+/* Khi audio kết thúc */
+audio.addEventListener("ended", ()=>{
+  if (isRepeat) {
+    audio.currentTime = 0;
+    audio.play();
+    return;
+  }
+  const nextIndex = (currentIndex + 1) % tracks.length;
+  const target = tracks[nextIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(nextIndex, true);
+  }
+});
+
+/* Repeat toggle */
+repeatBtn.onclick = ()=> {
+  isRepeat = !isRepeat;
+  audio.loop = false;
+  repeatBtn.style.background = isRepeat ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Hook up buttons */
+playBtn.onclick = togglePlay;
+prevBtn.onclick = prevTrack;
+nextBtn.onclick = nextTrack;
+
+volumeBtn.onclick = ()=> {
+  audio.muted = !audio.muted;
+  volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Playlist open/close */
+menuBtn.onclick = (e)=> { e.stopPropagation(); openPlaylist(); };
+closeBtn.onclick = (e)=> { e.stopPropagation(); closePlaylist(); };
+
+function openPlaylist(){
+  playlistOverlay.classList.add("open");
+  playlistOverlay.setAttribute("aria-hidden", "false");
+  closeBtn.focus();
+}
+
+function closePlaylist(){
+  playlistOverlay.classList.remove("open");
+  playlistOverlay.setAttribute("aria-hidden", "true");
+  menuBtn.focus();
+}
+
+/* Click ngoài modal đóng */
+playlistOverlay.addEventListener("click", (e) => {
+  if(!playlistModal.contains(e.target)) closePlaylist();
+});
+playlistModal.addEventListener("click", (e) => e.stopPropagation());
+
+/* Keyboard */
+document.addEventListener("keydown", (e)=>{
+  if(e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key && e.key.toLowerCase() === "m") { audio.muted = !audio.muted; volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)"; }
+  else if (e.code === "ArrowRight") nextTrack();
+  else if (e.code === "ArrowLeft") prevTrack();
+  else if (e.code === "Escape" && playlistOverlay.classList.contains("open")) closePlaylist();
+});
+
+/* === INIT: render playlist, detect current page, set currentIndex, autoplay nếu có param === */
+function init() {
+  renderPlaylist();
+
+  const file = currentFilename(); // ex: demuc1.html
+  // tìm track có page trùng file (so sánh basename)
+  const idx = tracks.findIndex(t => t.page && t.page.split('/').pop() === file);
+  currentIndex = (idx >= 0) ? idx : 0;
+
+  highlightCurrent();
+
+  const shouldAuto = getQueryParam('autoplay') === '0';
+  loadTrack(currentIndex, shouldAuto);
+}
+
+init();
+
+/* === KẾT THÚC PHẦN SCRIPT SỬA === */
+</script>
+
+</body>
+</html>

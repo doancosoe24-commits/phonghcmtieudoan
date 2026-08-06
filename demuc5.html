@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề mục 5</title>
+
+<style>
+  body{
+    margin:0;
+    background:white;
+    font-family:Arial, sans-serif;
+    background:
+  radial-gradient(ellipse at 12% 18%, rgba(255,215,235,0.9) 0 12%, transparent 45%),
+  radial-gradient(ellipse at 82% 22%, rgba(255,250,210,0.85) 0 14%, transparent 48%),
+  radial-gradient(ellipse at 35% 85%, rgba(210,255,235,0.85) 0 16%, transparent 55%),
+  radial-gradient(ellipse at 95% 95%, rgba(230,240,255,0.8) 0 14%, transparent 50%),
+  linear-gradient(180deg, #fff6ef 0%, #f3fff8 60%, #effff7 100%);
+  }
+
+  /* Thanh player */
+  .player-bar{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:#5fa8ad;
+    padding:18px 0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:16px;
+    box-shadow:0 -4px 10px rgba(0,0,0,0.1);
+    z-index:30;
+  }
+
+  .circle-btn{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    border:none;
+    background:rgba(255,255,255,0.25);
+    backdrop-filter:blur(5px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:0.18s;
+  }
+
+  .circle-btn:hover{
+    background:rgba(255,255,255,0.4);
+    transform:scale(1.05);
+  }
+
+  .play-btn{
+    width:75px;
+    height:75px;
+    background:rgba(255,255,255,0.35);
+  }
+
+  .circle-btn svg{
+    width:26px;
+    height:26px;
+    fill:#083c3f;
+  }
+
+  .play-btn svg{
+    width:32px;
+    height:32px;
+  }
+
+  /* Fullscreen playlist overlay */
+  .playlist-overlay{
+    position:fixed;
+    inset:0; /* top:0; right:0; bottom:0; left:0; */
+    background:rgba(4,12,14,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 180ms ease;
+  }
+
+  .playlist-overlay.open{
+    display:flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.995); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* Playlist modal content */
+  .playlist-modal{
+    width:100%;
+    max-width:900px;
+    max-height:90%;
+    background:#ffffff;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  .playlist-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    border-bottom:1px solid rgba(8,60,63,0.06);
+    background:linear-gradient(90deg, rgba(95,168,173,0.03), rgba(95,168,173,0.01));
+  }
+
+  .playlist-header h4{
+    margin:0;
+    color:#083c3f;
+    font-size:18px;
+  }
+
+  .close-btn{
+    background:transparent;
+    border:none;
+    font-size:20px;
+    cursor:pointer;
+    padding:8px;
+    border-radius:8px;
+  }
+
+  .close-btn:hover{
+    background:rgba(0,0,0,0.06);
+  }
+
+  .playlist-body{
+    padding:12px;
+    overflow:auto;
+    flex:1;
+  }
+
+  .playlist-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .playlist-list li{
+    padding:12px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    transition:0.12s;
+    background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0));
+  }
+
+  .playlist-list li:hover{
+    background:rgba(95,168,173,0.06);
+    transform: translateY(-1px);
+  }
+
+  .playlist-list li.active{
+    background:linear-gradient(90deg, rgba(95,168,173,0.12), rgba(95,168,173,0.06));
+    border-left:4px solid #08585a;
+  }
+
+  .track-info{
+    display:flex;
+    flex-direction:column;
+  }
+
+  .track-title{
+    font-weight:600;
+    color:#063233;
+  }
+
+  .track-sub{
+    font-size:12px;
+    color:#6b7a7a;
+  }
+
+  /* Main content styling (giữ giống trang chính) */
+  main{
+    padding-bottom:120px; /* cho chừa chỗ player */
+  }
+  .content_main{
+    margin-top: 40px;
+    text-align:center;
+  }
+  .content_main h1{
+    margin:8px 0;
+    color:#b30b0b;
+  }
+  .hero-img{
+    width:70%;
+    height:auto;
+    object-fit:cover;
+    margin-bottom:10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+  }
+  .content{
+    max-width:1000px;
+    margin:0 auto 60px;
+    padding:0 12px;
+  }
+  .content p{
+    font-style: italic;
+    text-indent: 1.5em;
+    margin:10px 5px;
+  }
+
+  /* Responsive */
+  @media(max-width:600px){
+    .circle-btn{width:38px;height:38px;}
+    .play-btn{width:64px;height:64px;}
+    .playlist-modal{max-width:100%; max-height:100%; border-radius:8px;}
+    .playlist-header h4{font-size:16px;}
+    .hero-img{height:auto;width: 100%;}
+  }
+</style>
+</head>
+
+<body>
+
+<div class="player-bar">
+
+  <!-- Previous -->
+  <button class="circle-btn" id="prev" title="Previous" aria-label="Previous">
+    <svg viewBox="0 0 24 24">
+      <polygon points="11,12 18,18 18,6"/>
+      <rect x="6" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Play -->
+  <button class="circle-btn play-btn" id="play" title="Play / Pause" aria-label="Play / Pause">
+    <svg id="playIcon" viewBox="0 0 24 24">
+      <polygon points="8,5 19,12 8,19"/>
+    </svg>
+  </button>
+
+  <!-- Next -->
+  <button class="circle-btn" id="next" title="Next" aria-label="Next">
+    <svg viewBox="0 0 24 24">
+      <polygon points="13,12 6,6 6,18"/>
+      <rect x="16" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Volume -->
+  <button class="circle-btn" id="volumeBtn" title="Mute" aria-label="Mute">
+    <svg viewBox="0 0 24 24">
+      <polygon points="3,9 7,9 12,5 12,19 7,15 3,15"/>
+      <path d="M16 8 Q20 12 16 16" stroke="#083c3f" stroke-width="2" fill="none"/>
+    </svg>
+  </button>
+
+  <!-- Repeat -->
+  <button class="circle-btn" id="repeat" title="Repeat current" aria-label="Repeat">
+    <svg viewBox="0 0 24 24">
+      <path d="M7 7h10v3l4-4-4-4v3H5v6" fill="#083c3f"/>
+      <path d="M17 17H7v-3l-4 4 4 4v-3h12v-6" fill="#083c3f"/>
+    </svg>
+  </button>
+
+  <!-- Menu -->
+  <button class="circle-btn" id="menuBtn" title="Menu / Playlist" aria-label="Menu / Playlist">
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="6" width="16" height="2"/>
+      <rect x="4" y="11" width="16" height="2"/>
+      <rect x="4" y="16" width="10" height="2"/>
+    </svg>
+  </button>
+
+</div>
+
+<main>
+  <div class="content_main">
+  </div>
+
+  <!-- ảnh bìa riêng cho đề mục 1 -->
+  <img class="hero-img" src="./7. Mảng ảnh 5/Mảng ảnh 5.png" alt="Đề mục 1 - bìa">
+   <p style="font-size: clamp(10px, 5vw, 20px);text-align: center; color: red; font-weight: 700; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">Mảng ảnh 5: TUỔI TRẺ QUÂN ĐỘI PHẤN ĐẤU XỨNG DANH “BỘ ĐỘI CỤ HỒ” THỜI KỲ MỚI</p>
+  <div class="content">
+   <p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Kính mời thủ trưởng và các đồng chí tham quan Mảng ảnh 5: Tuổi trẻ Quân đội phấn đấu xứng danh ‘Bộ đội Cụ Hồ’ thời kỳ mới.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Kính thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Mảng ảnh này giới thiệu những truyền thống tiêu biểu của tuổi trẻ Quân đội, đồng thời phản ánh những kết quả nổi bật của đoàn viên, thanh niên Quân đội trong thời kỳ mới trên các lĩnh vực học tập, huấn luyện, lao động, sáng tạo, tình nguyện và cống hiến, qua đó khẳng định quyết tâm phấn đấu xứng danh “Bộ đội Cụ Hồ” thời kỳ mới.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Mảng ảnh được bố trí thành 4 cụm:
+<br>
+Cụm 1: Hình ảnh chủ đề.
+<br>
+Cụm 2: Những tấm gương tiêu biểu của tuổi trẻ Quân đội trong các cuộc kháng chiến bảo vệ Tổ quốc.
+<br>
+Cụm 3: Những nét truyền thống tiêu biểu của Đoàn Thanh niên Cộng sản Hồ Chí Minh và thanh niên Quân đội.
+<br>
+Cụm 4: Tuổi trẻ Quân đội trong giai đoạn hiện nay.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Sau đây, kính mời các đồng chí cùng tham quan từng cụm ảnh.
+</p>
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Đầu tiên là hình ảnh chủ đề của mảng ảnh với hình ảnh Bác bắt nhịp bài ca Kết đoàn và hình ảnh diễu binh của tuổi trẻ Quân đội. Hình ảnh thể hiện sự đoàn kết, quyết tâm vươn lên, chiến đấu, chiến thắng mọi kẻ thù, để bảo vệ cuộc sống ấm no, hạnh phúc của Nhân dân trên nền lá cờ Tổ quốc thể hiện bản chất, truyền thống của Quân đội cách mạng "Quân đội ta trung với Đảng, hiếu với dân, sẵn sàng chiến đấu hy sinh vì độc lập, tự do của Tổ quốc, vì chủ nghĩa xã hội. Nhiệm vụ nào cũng hoàn thành, khó khăn nào cũng vượt qua, kẻ thù nào cũng đánh thắng".
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Bên cạnh chủ đề là hình ảnh “Bác đang cùng chúng cháu hành quân”, gợi lên tình cảm kính yêu, lòng biết ơn và niềm tin son sắt của các thế hệ thanh niên Quân đội đối với Chủ tịch Hồ Chí Minh. Hình ảnh Bác luôn đồng hành, dõi theo và động viên cán bộ, chiến sĩ là nguồn sức mạnh tinh thần to lớn để tuổi trẻ Quân đội vững bước trên con đường xây dựng và bảo vệ Tổ quốc.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Bên cạnh là lời căn dặn của Bác trong Di chúc: “Đoàn viên và thanh niên ta nói chung là tốt... Bồi dưỡng thế hệ cách mạng cho đời sau là một việc rất quan trọng và rất cần thiết.” Đó là sự ghi nhận, niềm tin và cũng là nhiệm vụ mà Đảng, Nhà nước và Quân đội luôn dành cho thế hệ trẻ.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Thấm nhuần lời dạy của Bác, trong các cuộc kháng chiến bảo vệ Tổ quốc đã xuất hiện nhiều phong trào cách mạng sôi nổi và những tấm gương đoàn viên, thanh niên tiêu biểu, góp phần làm nên những chiến thắng vẻ vang của dân tộc như:
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Anh hùng Lý Tự Trọng, người đoàn viên cộng sản đầu tiên với câu nói bất hủ: “Con đường của thanh niên chỉ có thể là con đường cách mạng.”
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Anh hùng Võ Thị Sáu, nữ chiến sĩ cách mạng kiên trung, biểu tượng của lòng dũng cảm, bất khuất của tuổi trẻ Việt Nam.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Anh hùng Phan Đình Giót, người đã anh dũng lấy thân mình lấp lỗ châu mai trong Chiến dịch Điện Biên Phủ, mở đường cho đồng đội xung phong tiêu diệt địch.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Anh hùng Nguyễn Văn Trỗi, chiến sĩ biệt động Sài Gòn với tinh thần bất khuất và câu nói: “Còn giặc Mỹ thì không còn hạnh phúc.”
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Anh hùng Nguyễn Viết Xuân, người đã để lại mệnh lệnh nổi tiếng: “Nhằm thẳng quân thù mà bắn!”, trở thành biểu tượng của ý chí quyết chiến, quyết thắng.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Năm tấm gương tiêu biểu ấy đại diện cho hàng triệu đoàn viên, thanh niên Việt Nam đã anh dũng chiến đấu, hy sinh vì độc lập, tự do của Tổ quốc, góp phần làm nên những chiến công vẻ vang của dân tộc.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Thưa các đồng chí!
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Kính mời các đồng chí quan sát cụm 3 của mảng ảnh. Trên đó đã khái quát đầy đủ những truyền thống tiêu biểu của Đoàn Thanh niên Cộng sản Hồ Chí Minh và Tuổi trẻ Quân đội được hun đúc qua các thời kỳ cách mạng. Đây là những giá trị tốt đẹp đã, đang và sẽ tiếp tục được các thế hệ đoàn viên, thanh niên kế thừa, phát huy trong học tập, rèn luyện, công tác và chiến đấu, góp phần xây dựng Quân đội nhân dân Việt Nam ngày càng cách mạng, chính quy, tinh nhuệ, hiện đại.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Các nội dung cụ thể đã được trình bày trên mảng ảnh, kính mời các đồng chí dành thời gian quan sát và nghiên cứu. Bên cạnh đó, kính mời các đồng chí quan sát hình ảnh nhà giàn DK1 hiên ngang giữa biển khơi, tàu ngầm Hải quân Nhân dân Việt Nam thực hiện nhiệm vụ và người chiến sĩ Hải quân bên cột mốc Trường Sa ngày đêm chắc tay súng bảo vệ chủ quyền biển, đảo thiêng liêng của Tổ quốc.
+</p>
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Những hình ảnh này là minh chứng sinh động cho truyền thống yêu nước, trung thành với Đảng, với Tổ quốc và Nhân dân, đồng thời thể hiện ý chí, quyết tâm của các thế hệ cán bộ, đoàn viên, thanh niên Quân đội trong sự nghiệp bảo vệ chủ quyền biển, đảo.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Qua đó làm chúng ta gợi nhớ lại cuộc chiến đấu bảo vệ quần đảo Trường Sa năm 1988 và quyết tâm gìn giữ từng bãi đá Cô Lin, Len Đao, Gạc Ma cùng lời thề của Đại tướng Lê Đức Anh: “Chúng ta xin thề trước hương hồn của tổ tiên ta, trước hương hồn của cán bộ, chiến sĩ đã hy sinh vì Tổ quốc, xin hứa trước đồng bào cả nước, xin nhắn nhủ với các thế hệ mai sau: Quyết tâm bảo vệ bằng được Tổ quốc thân yêu, bảo vệ bằng được quần đảo Trường Sa - một phần lãnh thổ và lãnh hải thiêng liêng của Tổ quốc thân yêu của chúng ta”.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Phát huy truyền thống đó, tuổi trẻ Quân đội hôm nay tiếp tục xung kích, sáng tạo, không ngừng học tập, rèn luyện, làm chủ khoa học, công nghệ và vũ khí, trang bị kỹ thuật hiện đại; sẵn sàng nhận và hoàn thành xuất sắc mọi nhiệm vụ được giao.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Kính mời các đồng chí đến với Cụm ảnh 4: "Tuổi trẻ Quân đội trong giai đoạn hiện nay".
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Mở đầu là hình ảnh “Tiếp bước cha anh” trong học tập, huấn luyện quân sự, thể hiện tinh thần vượt khó, ý chí quyết tâm và bản lĩnh của tuổi trẻ Quân đội. Dù phải hành quân mang vác nặng đi thao trường trong điều kiện nắng nóng, địa hình phức tạp, nhưng các chiến sĩ trẻ vẫn luôn nở những nụ cười lạc quan, giữ vững khí thế và quyết tâm hoàn thành nhiệm vụ. Hình ảnh ấy đã khắc họa rõ nét tinh thần “thao trường đổ mồ hôi, chiến trường bớt đổ máu”, phản ánh ý chí không ngại gian khổ, ra sức rèn luyện để nâng cao trình độ, sẵn sàng nhận và hoàn thành xuất sắc mọi nhiệm vụ được giao.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Tiếp theo là hình ảnh tuổi trẻ cả nước hăng hái lên đường nhập ngũ, thể hiện tinh thần yêu nước, ý thức trách nhiệm của thế hệ trẻ đối với sự nghiệp xây dựng và bảo vệ Tổ quốc. Mỗi thanh niên khoác lên mình màu xanh áo lính là tiếp nối truyền thống vẻ vang của cha anh, sẵn sàng cống hiến sức trẻ, trí tuệ để xây dựng Quân đội.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Hình ảnh một buổi lễ kết nạp Đảng trong lúc dã ngoại cho chúng ta thấy sự trưởng thành của đoàn viên thanh niên khi học tập, công tác trong môi trường Quân đội, đây cũng là hoạt động thường xuyên thể hiện sự chăm lo của Đảng đối với tuổi trẻ Quân đội. Phấn đấu được đứng vào hàng ngũ của Đảng Cộng sản Việt Nam luôn là mục tiêu của tất cả cán bộ, chiến sĩ đang công tác và học tập trong môi trường Quân đội.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Tiếp theo là các hình ảnh thể hiện các hoạt động của đoàn viên thanh niên trong huấn luyện, lao động sản xuất, hội thi, hội thao, đối ngoại Quốc phòng, các hoạt động văn hóa, văn nghệ… thể hiện trí tuệ, sự sáng tạo, xung kích của tuổi trẻ Quân đội xứng danh “Bộ đội Cụ Hồ”.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Những hình ảnh cán bộ, chiến sĩ ra sức thi đua huấn luyện giỏi, kỷ luật nghiêm, sẵn sàng đập tan mọi âm mưu thủ đoạn thâm độc của kẻ thù, bảo vệ vững chắc biên giới, vùng biển, vùng trời thiêng liêng của Tổ quốc qua các hoạt động như: Vượt chông gai; sản xuất thành công súng đại liên PKMS ở Nhà máy Z111 Tổng cục Công nghiệp Quốc phòng; Bộ đội Hải quân huấn luyện sẵn sàng chiến đấu; huấn luyện làm chủ khí tài trang bị VSAT ở Binh chủng Thông tin liên lạc; một buổi huấn luyện thực hành ở Trường Sĩ quan Pháo binh; tuổi trẻ PK-KQ trong diễn tập cứu hộ cứu nạn; tuổi trẻ Cảnh sát biển Việt Nam làm nhiệm vụ chấp pháp trên biển; Bộ đội Biên phòng tuần tra bảo vệ biên cương Tổ quốc; tuổi trẻ Bộ Tư lệnh 86 tổ chức diễn tập trên không gian mạng.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Qua những hình ảnh trên cho chúng ta thấy tuổi trẻ Quân đội đang không ngừng cố gắng trong học tập, rèn luyện, làm chủ vũ khí trang bị, nâng cao trình độ năng lực, khả năng chiến đấu, sẵn sàng thực hiện các nhiệm vụ khi có tình huống xảy ra, đây cũng là cơ hội để tuổi trẻ phát huy sức mạnh tổng hợp trong xây dựng Quân đội cách mạng, chính quy, tinh nhuệ, hiện đại.
+</p>
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Những hình ảnh trên phản ánh sinh động tinh thần thi đua huấn luyện giỏi, kỷ luật nghiêm, sẵn sàng chiến đấu của tuổi trẻ Quân đội trên mọi lĩnh vực; qua đó khẳng định tuổi trẻ Quân đội luôn không ngừng học tập, rèn luyện, nâng cao trình độ, bản lĩnh và khả năng chiến đấu, góp phần xây dựng Quân đội nhân dân Việt Nam cách mạng, chính quy, tinh nhuệ, hiện đại.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Để đáp ứng yêu cầu xây dựng Quân đội trong thời kỳ mới, tuổi trẻ Quân đội còn phát huy mạnh mẽ tinh thần đổi mới, sáng tạo, tích cực nghiên cứu khoa học, cải tiến kỹ thuật và ứng dụng công nghệ vào thực tiễn huấn luyện, sẵn sàng chiến đấu. Kính mời các đồng chí quan sát hình ảnh Lễ trao Giải thưởng "Tuổi trẻ sáng tạo trong Quân đội", nơi tôn vinh những tập thể, cá nhân có nhiều sáng kiến, công trình tiêu biểu phục vụ hiệu quả nhiệm vụ huấn luyện, sẵn sàng chiến đấu và xây dựng Quân đội. Đây là minh chứng cho phong trào nghiên cứu khoa học, đổi mới sáng tạo đang được lan tỏa mạnh mẽ trong tuổi trẻ toàn quân.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Tiếp theo, kính mời các đồng chí quan sát những hình ảnh thể hiện sức trẻ, tinh thần xung kích và trách nhiệm của tuổi trẻ Quân đội trong các hoạt động phong trào. Đó là hình ảnh cán bộ, đoàn viên hưởng ứng Ngày Thể thao quân sự thế giới kết hợp chạy Olympic và hình ảnh học viên, đoàn viên Học viện Quân y tham gia Ngày hội hiến máu tình nguyện. Những hoạt động này thể hiện tinh thần rèn luyện sức khỏe, ý thức trách nhiệm với cộng đồng và truyền thống nhân văn tốt đẹp của tuổi trẻ Quân đội.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Không chỉ xung kích trong huấn luyện và các hoạt động phong trào, tuổi trẻ Quân đội còn phát huy vai trò tiên phong trong nghiên cứu khoa học, đổi mới sáng tạo và chuyển đổi số. Hình ảnh tuổi trẻ Tập đoàn Công nghiệp – Viễn thông Quân đội nghiên cứu, ứng dụng khoa học, công nghệ là minh chứng cho lớp cán bộ, đoàn viên vừa “hồng”, vừa “chuyên”, góp phần xây dựng Quân đội hiện đại, đáp ứng yêu cầu nhiệm vụ trong thời kỳ mới.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Bên cạnh đó, các đồng chí có thể quan sát những hình ảnh tuổi trẻ Quân đội giao lưu với bạn bè quốc tế, tham gia Hội thao quân sự quốc tế (Army Games) và biểu diễn tại Triển lãm Quốc phòng Quốc tế Việt Nam. Qua đó khẳng định tuổi trẻ Quân đội không chỉ giỏi huấn luyện, sẵn sàng chiến đấu mà còn tích cực hội nhập quốc tế, thực hiện tốt công tác đối ngoại quốc phòng, góp phần nâng cao vị thế, hình ảnh Quân đội nhân dân Việt Nam và bảo vệ Tổ quốc từ sớm, từ xa.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Tiếp nối truyền thống vẻ vang của Đoàn Thanh niên Cộng sản Hồ Chí Minh và thanh niên Quân đội, mỗi cán bộ, đoàn viên trong Quân đội ta nói chung và cán bộ, đoàn viên trong Tiểu đoàn nói riêng phải phát huy tính xung kích, sáng tạo của tuổi trẻ trong công cuộc xây dựng và bảo vệ Tổ quốc, tích cực tham gia học tập nâng cao trình độ lý luận chính trị, bồi đắp lý tưởng cách mạng trong sáng, có lòng yêu nước, có niềm tin vào sự lãnh đạo của Đảng và sự nghiệp xây dựng chủ nghĩa xã hội, có đạo đức trong sáng và lối sống lành mạnh.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Xung kích thực hiện thắng lợi nhiệm vụ chính trị của đơn vị, đó là huấn luyện giỏi, sẵn sàng chiến đấu cao, đoàn kết tốt, kỷ luật nghiêm, an toàn tuyệt đối, xây dựng đại đội, tiểu đoàn vững mạnh toàn diện, mẫu mực, tiêu biểu, tổ chức đảng hoàn thành xuất sắc nhiệm vụ, góp phần bảo vệ vững chắc Tổ quốc Việt Nam xã hội chủ nghĩa.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Tích cực đấu tranh bảo vệ cương lĩnh, đường lối của Đảng, chính sách, pháp luật của Nhà nước; chống lại âm mưu “Diễn biến hòa bình” của các thế lực thù địch và các tiêu cực, tệ nạn xã hội, tham nhũng… Để từ đó, kế tục xứng đáng truyền thống vẻ vang của Đảng, của Đoàn, hình thành một thế hệ thanh niên mới, xứng tầm đòi hỏi của đất nước và thời đại.
+</p>
+
+<p style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+Trân trọng cảm ơn thủ trưởng và các đồng chí đã tham quan Mảng ảnh 5: Tuổi trẻ Quân đội phấn đấu xứng danh ‘Bộ đội Cụ Hồ’ thời kỳ mới.
+</p>
+</main>
+
+<!-- Fullscreen Playlist Overlay -->
+<div class="playlist-overlay" id="playlistOverlay" aria-hidden="true" role="dialog" aria-label="Playlist">
+  <div class="playlist-modal" role="document" id="playlistModal">
+    <div class="playlist-header">
+      <h4>Playlist</h4>
+      <div>
+        <button class="close-btn" id="closeBtn" aria-label="Đóng playlist">✕</button>
+      </div>
+    </div>
+
+    <div class="playlist-body" id="playlistBody">
+      <ul class="playlist-list" id="trackList">
+        <!-- JS tạo danh sách -->
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Audio element -->
+<audio id="audio" preload="none"></audio>
+
+<script>
+/* === CHỈ SỬA / THÊM Ở ĐÂY: logic để trang biết mình đang ở mục nào và autoplay ===
+   Mọi HTML/CSS bên ngoài không thay đổi.
+*/
+
+/* Danh sách bài đầy đủ (giữ cấu trúc page giống file của bạn) */
+const tracks = [
+  // ví dụ: track 1 có page -> khi prev/next tới track 1 sẽ điều hướng
+  { title: "Giới thiệu tổng quan", src: "./audio/tải xuống (20).mp3", content:"Giới thiệu", page: "./gioithieu.html" },
+  { title: "Mảng ảnh 1: ĐẢNG CỘNG SẢN VIỆT NAM-NGƯỜI TỔ CHỨC VÀ LÃNH ĐẠO MỌI THẮNG LỢI CỦA CÁCH MẠNG VIỆT NAM", src: "./audio/3. Đề mục 1- Không gian khánh tiết.mp3", content:"Không gian khánh tiết", page: "./demuc1.html" },
+  { title: "Mảng ảnh 2: VIỆT NAM- ĐẤT NƯỚC, CON NGƯỜI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc2.html" },
+  { title: "Mảng ảnh 3: CHỦ TỊCH HỒ CHÍ MINH- CUỘC ĐỜI VÀ SỰ NGHIỆP",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc3.html" },
+  { title: "Mảng ảnh 4: QUÂN ĐỘI TA TRUNG VỚI ĐẢNG, HIẾU VỚI DÂN, SẴN SÀNG CHIẾN ĐẤU, HY SINH VÌ ĐỘC LẬP TỰ DO CỦA TỔ QUỐC, VÌ CNXH; NHIỆM VỤ NÀO CŨNG HOÀN THÀNH, KHÓ KHĂN NÀO CŨNG VƯỢT QUA, KẺ THÙ NÀO CŨNG ĐÁNH THẮNG",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc4.html" },
+  { title: "Mảng ảnh 5: TUỔI TRẺ QUÂN ĐỘI PHẤN ĐẤU XỨNG DANH “BỘ ĐỘI CỤ HỒ” THỜI KỲ MỚI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc5.html" },
+  { title: "Mảng ảnh 6: ĐƠN VỊ CHÚNG TÔI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc6.html" },
+
+
+];
+
+/* DOM elements (không đổi) */
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const playIcon = document.getElementById("playIcon");
+const repeatBtn = document.getElementById("repeat");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const volumeBtn = document.getElementById("volumeBtn");
+const menuBtn = document.getElementById("menuBtn");
+
+const playlistOverlay = document.getElementById("playlistOverlay");
+const playlistModal = document.getElementById("playlistModal");
+const closeBtn = document.getElementById("closeBtn");
+const trackListEl = document.getElementById("trackList");
+
+let currentIndex = 0;
+let isRepeat = false;
+
+/* Helper: lấy tên file hiện tại (không bao gồm query string) */
+function currentFilename() {
+  const path = location.pathname;
+  const file = path.split('/').pop();
+  return file || 'index.html';
+}
+
+/* Helper: đọc query param */
+function getQueryParam(name) {
+  return new URLSearchParams(location.search).get(name);
+}
+
+/* Helper: thêm ?autoplay=1 nếu cần */
+function addAutoplayParam(page, autoplay) {
+  if (!autoplay) return page;
+  return page + (page.includes('?') ? '&' : '?') + 'autoplay=1';
+}
+
+/* --- render playlist (giữ giống cấu trúc ban đầu) --- */
+function renderPlaylist() {
+  trackListEl.innerHTML = "";
+  tracks.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.dataset.index = i;
+
+    const info = document.createElement("div");
+    info.className = "track-info";
+
+    const title = document.createElement("div");
+    title.className = "track-title";
+    title.textContent = t.title + (t.page ? " ▸" : "");
+
+    const sub = document.createElement("div");
+    sub.className = "track-sub";
+    sub.textContent = `Bài ${i+1}`;
+
+    info.appendChild(title);
+    info.appendChild(sub);
+
+    const btns = document.createElement("div");
+    btns.style.display = "flex";
+    btns.style.gap = "8px";
+    btns.style.alignItems = "center";
+
+    const playNow = document.createElement("button");
+    playNow.className = "circle-btn";
+    playNow.style.width = "40px";
+    playNow.style.height = "40px";
+    playNow.title = "Phát";
+    playNow.ariaLabel = "Phát";
+    playNow.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#083c3f;"><polygon points="8,5 19,12 8,19"/></svg>';
+    playNow.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      loadTrack(i, true);
+    });
+
+    btns.appendChild(playNow);
+    li.appendChild(info);
+    li.appendChild(btns);
+
+    li.addEventListener("click", () => {
+      const track = tracks[i];
+      if (track.page) {
+        // nếu có page -> điều hướng kèm autoplay để trang đích tự phát
+        window.location.href = addAutoplayParam(track.page, true);
+      } else {
+        loadTrack(i, true);
+        closePlaylist();
+      }
+    });
+
+    trackListEl.appendChild(li);
+  });
+}
+
+/* Highlight hiện tại */
+function highlightCurrent() {
+  const items = trackListEl.querySelectorAll("li");
+  items.forEach(li => li.classList.remove("active"));
+  const cur = trackListEl.querySelector(`li[data-index="${currentIndex}"]`);
+  if (cur) cur.classList.add("active");
+}
+
+/* Load track theo index */
+function loadTrack(index, playNow = false) {
+  if (index < 0 || index >= tracks.length) return;
+  currentIndex = index;
+  audio.src = tracks[currentIndex].src;
+  highlightCurrent();
+  if (playNow) {
+    audio.play().catch(()=>{/* bị chặn autoplay có thể xảy ra */});
+    setPlayIcon(true);
+  } else {
+    setPlayIcon(false);
+  }
+}
+
+/* Play/pause */
+function togglePlay() {
+  if (audio.paused) {
+    audio.play().catch(()=>{});
+    setPlayIcon(true);
+  } else {
+    audio.pause();
+    setPlayIcon(false);
+  }
+}
+
+/* Hiển thị icon play/pause */
+function setPlayIcon(playing) {
+  if (playing) {
+    playIcon.innerHTML = '<rect x="7" y="6" width="3" height="12"/><rect x="14" y="6" width="3" height="12"/>';
+  } else {
+    playIcon.innerHTML = '<polygon points="8,5 19,12 8,19"/>';
+  }
+}
+
+/* Prev/Next: wrap-around; nếu target có page -> điều hướng kèm autoplay */
+function prevTrack(){
+  let newIndex = currentIndex - 1;
+  if (newIndex < 0) newIndex = tracks.length - 1; // wrap to last
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+function nextTrack(){
+  let newIndex = currentIndex + 1;
+  if (newIndex >= tracks.length) newIndex = 0; // wrap to first
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+/* Khi audio kết thúc */
+audio.addEventListener("ended", ()=>{
+  if (isRepeat) {
+    audio.currentTime = 0;
+    audio.play();
+    return;
+  }
+  const nextIndex = (currentIndex + 1) % tracks.length;
+  const target = tracks[nextIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(nextIndex, true);
+  }
+});
+
+/* Repeat toggle */
+repeatBtn.onclick = ()=> {
+  isRepeat = !isRepeat;
+  audio.loop = false;
+  repeatBtn.style.background = isRepeat ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Hook up buttons */
+playBtn.onclick = togglePlay;
+prevBtn.onclick = prevTrack;
+nextBtn.onclick = nextTrack;
+
+volumeBtn.onclick = ()=> {
+  audio.muted = !audio.muted;
+  volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Playlist open/close */
+menuBtn.onclick = (e)=> { e.stopPropagation(); openPlaylist(); };
+closeBtn.onclick = (e)=> { e.stopPropagation(); closePlaylist(); };
+
+function openPlaylist(){
+  playlistOverlay.classList.add("open");
+  playlistOverlay.setAttribute("aria-hidden", "false");
+  closeBtn.focus();
+}
+
+function closePlaylist(){
+  playlistOverlay.classList.remove("open");
+  playlistOverlay.setAttribute("aria-hidden", "true");
+  menuBtn.focus();
+}
+
+/* Click ngoài modal đóng */
+playlistOverlay.addEventListener("click", (e) => {
+  if(!playlistModal.contains(e.target)) closePlaylist();
+});
+playlistModal.addEventListener("click", (e) => e.stopPropagation());
+
+/* Keyboard */
+document.addEventListener("keydown", (e)=>{
+  if(e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key && e.key.toLowerCase() === "m") { audio.muted = !audio.muted; volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)"; }
+  else if (e.code === "ArrowRight") nextTrack();
+  else if (e.code === "ArrowLeft") prevTrack();
+  else if (e.code === "Escape" && playlistOverlay.classList.contains("open")) closePlaylist();
+});
+
+/* === INIT: render playlist, detect current page, set currentIndex, autoplay nếu có param === */
+function init() {
+  renderPlaylist();
+
+  const file = currentFilename(); // ex: demuc1.html
+  // tìm track có page trùng file (so sánh basename)
+  const idx = tracks.findIndex(t => t.page && t.page.split('/').pop() === file);
+  currentIndex = (idx >= 0) ? idx : 0;
+
+  highlightCurrent();
+
+  const shouldAuto = getQueryParam('autoplay') === '1';
+  loadTrack(currentIndex, shouldAuto);
+}
+
+init();
+
+/* === KẾT THÚC PHẦN SCRIPT SỬA === */
+</script>
+
+</body>
+</html>

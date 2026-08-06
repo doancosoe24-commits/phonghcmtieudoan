@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề mục 3</title>
+
+<style>
+  body{
+    margin:0;
+    background:white;
+    font-family:Arial, sans-serif;
+    background:
+  radial-gradient(ellipse at 12% 18%, rgba(255,215,235,0.9) 0 12%, transparent 45%),
+  radial-gradient(ellipse at 82% 22%, rgba(255,250,210,0.85) 0 14%, transparent 48%),
+  radial-gradient(ellipse at 35% 85%, rgba(210,255,235,0.85) 0 16%, transparent 55%),
+  radial-gradient(ellipse at 95% 95%, rgba(230,240,255,0.8) 0 14%, transparent 50%),
+  linear-gradient(180deg, #fff6ef 0%, #f3fff8 60%, #effff7 100%);
+  }
+
+  /* Thanh player */
+  .player-bar{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:#5fa8ad;
+    padding:18px 0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:16px;
+    box-shadow:0 -4px 10px rgba(0,0,0,0.1);
+    z-index:30;
+  }
+
+  .circle-btn{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    border:none;
+    background:rgba(255,255,255,0.25);
+    backdrop-filter:blur(5px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:0.18s;
+  }
+
+  .circle-btn:hover{
+    background:rgba(255,255,255,0.4);
+    transform:scale(1.05);
+  }
+
+  .play-btn{
+    width:75px;
+    height:75px;
+    background:rgba(255,255,255,0.35);
+  }
+
+  .circle-btn svg{
+    width:26px;
+    height:26px;
+    fill:#083c3f;
+  }
+
+  .play-btn svg{
+    width:32px;
+    height:32px;
+  }
+
+  /* Fullscreen playlist overlay */
+  .playlist-overlay{
+    position:fixed;
+    inset:0; /* top:0; right:0; bottom:0; left:0; */
+    background:rgba(4,12,14,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 180ms ease;
+  }
+
+  .playlist-overlay.open{
+    display:flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.995); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* Playlist modal content */
+  .playlist-modal{
+    width:100%;
+    max-width:900px;
+    max-height:90%;
+    background:#ffffff;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  .playlist-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    border-bottom:1px solid rgba(8,60,63,0.06);
+    background:linear-gradient(90deg, rgba(95,168,173,0.03), rgba(95,168,173,0.01));
+  }
+
+  .playlist-header h4{
+    margin:0;
+    color:#083c3f;
+    font-size:18px;
+  }
+
+  .close-btn{
+    background:transparent;
+    border:none;
+    font-size:20px;
+    cursor:pointer;
+    padding:8px;
+    border-radius:8px;
+  }
+
+  .close-btn:hover{
+    background:rgba(0,0,0,0.06);
+  }
+
+  .playlist-body{
+    padding:12px;
+    overflow:auto;
+    flex:1;
+  }
+
+  .playlist-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .playlist-list li{
+    padding:12px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    transition:0.12s;
+    background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0));
+  }
+
+  .playlist-list li:hover{
+    background:rgba(95,168,173,0.06);
+    transform: translateY(-1px);
+  }
+
+  .playlist-list li.active{
+    background:linear-gradient(90deg, rgba(95,168,173,0.12), rgba(95,168,173,0.06));
+    border-left:4px solid #08585a;
+  }
+
+  .track-info{
+    display:flex;
+    flex-direction:column;
+  }
+
+  .track-title{
+    font-weight:600;
+    color:#063233;
+  }
+
+  .track-sub{
+    font-size:12px;
+    color:#6b7a7a;
+  }
+
+  /* Main content styling (giữ giống trang chính) */
+  main{
+    padding-bottom:120px; /* cho chừa chỗ player */
+  }
+  .content_main{
+    margin-top: 40px;
+    text-align:center;
+  }
+  .content_main h1{
+    margin:8px 0;
+    color:#b30b0b;
+  }
+  .hero-img{
+    width:70%;
+    height:auto;
+    object-fit:cover;
+    margin-bottom:10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+  }
+  .content{
+    max-width:1000px;
+    margin:0 auto 60px;
+    padding:0 12px;
+  }
+  .content p{
+    font-style: italic;
+    text-indent: 1.5em;
+    margin:10px 5px;
+  }
+
+  /* Responsive */
+  @media(max-width:600px){
+    .circle-btn{width:38px;height:38px;}
+    .play-btn{width:64px;height:64px;}
+    .playlist-modal{max-width:100%; max-height:100%; border-radius:8px;}
+    .playlist-header h4{font-size:16px;}
+    .hero-img{height:auto;width: 100%;}
+  }
+</style>
+</head>
+
+<body>
+
+<div class="player-bar">
+
+  <!-- Previous -->
+  <button class="circle-btn" id="prev" title="Previous" aria-label="Previous">
+    <svg viewBox="0 0 24 24">
+      <polygon points="11,12 18,18 18,6"/>
+      <rect x="6" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Play -->
+  <button class="circle-btn play-btn" id="play" title="Play / Pause" aria-label="Play / Pause">
+    <svg id="playIcon" viewBox="0 0 24 24">
+      <polygon points="8,5 19,12 8,19"/>
+    </svg>
+  </button>
+
+  <!-- Next -->
+  <button class="circle-btn" id="next" title="Next" aria-label="Next">
+    <svg viewBox="0 0 24 24">
+      <polygon points="13,12 6,6 6,18"/>
+      <rect x="16" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Volume -->
+  <button class="circle-btn" id="volumeBtn" title="Mute" aria-label="Mute">
+    <svg viewBox="0 0 24 24">
+      <polygon points="3,9 7,9 12,5 12,19 7,15 3,15"/>
+      <path d="M16 8 Q20 12 16 16" stroke="#083c3f" stroke-width="2" fill="none"/>
+    </svg>
+  </button>
+
+  <!-- Repeat -->
+  <button class="circle-btn" id="repeat" title="Repeat current" aria-label="Repeat">
+    <svg viewBox="0 0 24 24">
+      <path d="M7 7h10v3l4-4-4-4v3H5v6" fill="#083c3f"/>
+      <path d="M17 17H7v-3l-4 4 4 4v-3h12v-6" fill="#083c3f"/>
+    </svg>
+  </button>
+
+  <!-- Menu -->
+  <button class="circle-btn" id="menuBtn" title="Menu / Playlist" aria-label="Menu / Playlist">
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="6" width="16" height="2"/>
+      <rect x="4" y="11" width="16" height="2"/>
+      <rect x="4" y="16" width="10" height="2"/>
+    </svg>
+  </button>
+
+</div>
+
+<main>
+  <div class="content_main">
+    
+  </div>
+
+  <!-- ảnh bìa riêng cho đề mục 1 -->
+  <img class="hero-img" src="./5. Mảng ảnh 3/Mảng ảnh 3.png" alt="Đề mục 1 - bìa">
+  <p style="font-size: clamp(10px, 5vw, 20px);text-align: center; color: red; font-weight: 700; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">Mảng ảnh 3: CHỦ TỊCH HỒ CHÍ MINH- CUỘC ĐỜI VÀ SỰ NGHIỆP </p>
+  <div class="content">
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính mời thủ trưởng và các đồng chí tham quan Mảng ảnh 3: Chủ tịch Hồ Chí Minh- Cuộc đời và sự nghiệp.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Mảng ảnh bố trí thành 4 cụm:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 1: Hình ảnh chủ đề.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 2: Những dấu mốc về cuộc đời và sự nghiệp cách mạng của Chủ tịch Hồ Chí Minh.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 3: Bác Hồ với Nhân dân, cán bộ, chiến sĩ.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 4: Những nội dung cơ bản của tư tưởng, đạo đức, phong cách Hồ Chí Minh.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Mời các đồng chí tham quan từng cụm ảnh!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Phía trên bên trái là hình ảnh chủ đề của mảng ảnh. Chân dung Chủ tịch Hồ Chí Minh trên nền cờ đỏ sao vàng thể hiện Người là biểu tượng sáng ngời của lòng yêu nước, trung với Đảng, hiếu với dân, niềm tự hào của dân tộc Việt Nam. Cuộc đời, sự nghiệp, tư tưởng, đạo đức, phương pháp và phong cách của Người mãi là tài sản tinh thần vô giá, soi đường cho sự nghiệp xây dựng và bảo vệ Tổ quốc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Chủ tịch Hồ Chí Minh, tên khai sinh là Nguyễn Sinh Cung, sinh ngày 19/5/1890 tại làng Hoàng Trù, xã Kim Liên, huyện Nam Đàn, tỉnh Nghệ An, trong một gia đình nhà nho yêu nước.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Lớn lên chứng kiến bao cảnh lầm than, cơ cực của Nhân dân lao động dưới sự áp bức, bóc lột của thực dân Pháp và tay sai phong kiến, với lòng yêu nước và khát vọng cháy bỏng giải phóng dân tộc, ngày 05/6/1911, người thanh niên Nguyễn Tất Thành đã rời Bến cảng Nhà Rồng ra đi tìm đường cứu nước.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Sau gần mười năm bôn ba qua nhiều quốc gia, châu lục năm 1920, khi đọc Luận cương của Lênin về vấn đề dân tộc và thuộc địa, Người đã tìm thấy con đường cứu nước đúng đắn - con đường cách mạng vô sản, mở ra bước ngoặt quyết định cho cách mạng Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Trong niềm xúc động vô hạn, Người đã thốt lên:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+"Hỡi đồng bào bị đọa đày đau khổ! Đây là cái cần thiết cho chúng ta, đây là con đường giải phóng chúng ta!"
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tháng 12/1920, tại Đại hội lần thứ 18 Đảng xã hội Pháp, cùng với những người Cộng sản Pháp, Người đã bỏ phiếu tán thành Quốc tế thứ III và tham gia thành lập Đảng Cộng sản Pháp, Nguyễn Ái Quốc đã trở thành người Việt Nam đầu tiên tham gia sáng lập ra Đảng Cộng sản Pháp.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tại Đại hội Quốc tế cộng sản lần thứ V, Nguyễn Ái Quốc được bầu là thành viên của Quốc tế Cộng sản. Đây cũng chính là cơ hội lớn hơn để Người tiếp cận và thực hiện nhiệm vụ giải phóng dân tộc mình.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tháng 11/1924, Người đến Quảng Châu - Trung Quốc và đã thành công trong việc truyền bá chủ nghĩa Mác - Lênin vào phong trào công nhân, phong trào yêu nước Việt Nam. Người đã lập ra tổ chức Việt Nam thanh niên cách mạng đồng chí Hội, là hạt nhân Đảng Cộng sản Việt Nam sau này.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Ngày 3/2/1930 tại Cửu Long - Hương Cảng - Trung Quốc, Người đã chủ trì hội nghị thành lập Đảng Cộng sản Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Năm 1942, trong thời gian hoạt động cách mạng tại Trung Quốc, Chủ tịch Hồ Chí Minh bị chính quyền Tưởng Giới Thạch bắt giam. Dù phải trải qua muôn vàn gian khổ, Người vẫn giữ vững ý chí cách mạng và tinh thần lạc quan. Chính trong thời gian này, Người đã sáng tác "Nhật ký trong tù" – tác phẩm thể hiện sâu sắc bản lĩnh, nghị lực phi thường và tâm hồn cao đẹp của một người chiến sĩ cộng sản suốt đời vì nước, vì dân.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tinh thần ấy được Người gửi gắm qua những vần thơ bất hủ:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+"Thân thể ở trong lao,<br>
+Tinh thần ở ngoài lao.<br>
+Muốn nên sự nghiệp lớn,<br>
+Tinh thần càng phải cao."
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Bốn câu thơ đã khắc họa ý chí kiên cường, tinh thần lạc quan và bản lĩnh của Chủ tịch Hồ Chí Minh.
+</p>
+    <p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Không chỉ thể hiện ý chí kiên cường trong lao tù, Chủ tịch Hồ Chí Minh còn tích cực chuẩn bị về tư tưởng, chính trị và tổ chức cho cách mạng Việt Nam. Tiêu biểu là tác phẩm Đường Kách mệnh (1927), ghi lại những bài giảng của Nguyễn Ái Quốc tại Quảng Châu, góp phần truyền bá chủ nghĩa Mác - Lênin vào Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Sau hơn 30 năm bôn ba tìm đường cứu nước, ngày 28/01/1941, Chủ tịch Hồ Chí Minh trở về Tổ quốc, trực tiếp lãnh đạo cách mạng Việt Nam. Dưới sự lãnh đạo của Đảng và Chủ tịch Hồ Chí Minh, Cách mạng Tháng Tám năm 1945 giành thắng lợi.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Ngày 02/9/1945, tại Quảng trường Ba Đình, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập, khai sinh nước Việt Nam Dân chủ Cộng hòa, mở ra kỷ nguyên độc lập, tự do cho dân tộc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tại Kỳ họp thứ nhất Quốc hội khóa I nước Việt Nam Dân chủ Cộng hòa, Chủ tịch Hồ Chí Minh được Quốc hội tín nhiệm bầu làm Chủ tịch nước đầu tiên của nước Việt Nam độc lập.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Khi thực dân Pháp quay trở lại xâm lược, Người ra Lời kêu gọi Toàn quốc kháng chiến, cùng Trung ương Đảng lên Chiến khu Việt Bắc trực tiếp lãnh đạo cuộc kháng chiến.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Với những quyết sách đúng đắn của Đảng và Chủ tịch Hồ Chí Minh, quân và dân ta đã giành nhiều thắng lợi quan trọng, tiêu biểu là Chiến dịch Biên giới năm 1950.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Không chỉ trực tiếp lãnh đạo kháng chiến, Bác còn đặc biệt quan tâm xây dựng Đảng và trận địa tư tưởng. Hình ảnh Bác Hồ ở Chiến khu Việt Bắc năm 1951 gắn với số báo Nhân dân đầu tiên, thể hiện sự quan tâm của Người đối với công tác tuyên truyền, giáo dục chính trị, góp phần định hướng đường lối cách mạng và củng cố niềm tin của toàn dân trong những năm kháng chiến.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Sau chiến thắng Điện Biên Phủ, đã mở ra một thời kỳ mới cho Cách mạng Việt Nam. Miền Bắc tiến lên xây dựng CNXH, tuy nhiên ở miền Nam, đế quốc Mỹ đơn phương bác bỏ Hiệp định Giơ-ne-vơ, hất cẳng thực dân Pháp, chính thức xâm lược Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Trong bối cảnh đó, Đại hội đại biểu toàn quốc lần thứ III của Đảng Lao động Việt Nam (năm 1960) được tổ chức. Trong diễn văn khai mạc Đại hội, Chủ tịch Hồ Chí Minh đã chỉ rõ:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+“Đại hội lần này là Đại hội xây dựng chủ nghĩa xã hội ở miền Bắc và đấu tranh hoà bình thống nhất nước nhà”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tại đại hội lần này Bác Hồ được bầu làm Chủ tịch Đảng.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Xuyên suốt quá trình lãnh đạo cách mạng, Chủ tịch Hồ Chí Minh luôn đặc biệt coi trọng sức mạnh đại đoàn kết toàn dân tộc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Lời căn dặn của Người:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+"Đoàn kết, đoàn kết, đại đoàn kết;<br>
+Thành công, thành công, đại thành công"
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+đã trở thành phương châm hành động của toàn Đảng, toàn dân.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Hình ảnh Bác bắt nhịp bài ca Kết đoàn không chỉ thể hiện sự gần gũi, giản dị của Người mà còn là biểu tượng sinh động của khối đại đoàn kết toàn dân tộc. Bức ảnh ấy đã trở thành biểu tượng của tinh thần đoàn kết dân tộc. Ở đó, chân dung vị lãnh tụ hiện lên thật giản dị, gần gũi với thần thái ung dung, tự tại. Bác không chỉ là người chỉ huy dàn nhạc giao hưởng năm ấy mà còn là người nhạc trưởng vĩ đại của cả dân tộc Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Sinh thời, Chủ tịch Hồ Chí Minh luôn dành tình yêu thương sâu sắc cho đồng bào, đồng chí và đặc biệt là đồng bào miền Nam ruột thịt. Dù ở bất cứ hoàn cảnh nào, Người cũng luôn hướng về miền Nam với niềm tin son sắt vào ngày đất nước thống nhất.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Hình ảnh Bác chăm sóc cây vú sữa do đồng bào miền Nam gửi tặng là biểu tượng sinh động cho tình cảm thiêng liêng ấy.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Không chỉ là vị lãnh tụ vĩ đại, Bác còn là tấm gương sáng về lối sống thanh cao, giản dị. Dù là Chủ tịch nước, Người vẫn chọn sống và làm việc trong ngôi nhà sàn đơn sơ giữa Phủ Chủ tịch, luôn gần gũi với thiên nhiên và gắn bó với cuộc sống của Nhân dân.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Suốt cuộc đời hoạt động cách mạng, Bác luôn dành sự quan tâm sâu sắc đến mọi tầng lớp Nhân dân. Người thường xuyên thăm hỏi đồng bào, công nhân, nông dân, thiếu niên, nhi đồng và đồng bào các dân tộc, thể hiện tình yêu thương bao la và phong cách gần gũi, giản dị của một vị lãnh tụ suốt đời vì nước, vì dân.
+</p>
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đặc biệt, Chủ tịch Hồ Chí Minh luôn dành tình cảm và sự quan tâm đặc biệt đối với Quân đội nhân dân Việt Nam và đồng bào, chiến sĩ miền Nam. Những hình ảnh Bác gặp các Anh hùng, chiến sĩ miền Nam và Bác về thăm Đại đội 1, Trung đoàn Cao xạ 234 đã thể hiện sự động viên, khích lệ to lớn, tiếp thêm niềm tin và sức mạnh để cán bộ, chiến sĩ hoàn thành xuất sắc nhiệm vụ.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Ngày 02/9/1969, sau một cơn đau tim nặng, Chủ tịch Hồ Chí Minh đã trút hơi thở cuối cùng vào lúc 9 giờ 47 phút, thọ 79 tuổi. Bác ra đi là một mất mát to lớn, để lại niềm tiếc thương vô hạn đối với Nhân dân Việt Nam và Nhân dân yêu chuộng hòa bình trên thế giới.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Trong niềm tiếc thương vô hạn ấy, nhà thơ Tố Hữu đã viết những vần thơ đầy xúc động:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+“Suốt mấy hôm rày đau tiễn đưa<br>
+Đời tuôn nước mắt, trời tuôn mưa...<br>
+Chiều nay con chạy về thăm Bác<br>
+Ướt lạnh vườn cau, mấy gốc dừa!”
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Những câu thơ đã diễn tả nỗi đau và lòng tiếc thương vô hạn của toàn Đảng, toàn dân, toàn quân trước sự ra đi của vị lãnh tụ kính yêu.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tuy Bác đã đi xa, nhưng tư tưởng, đạo đức, phong cách và sự nghiệp cách mạng vĩ đại của Người vẫn mãi soi đường cho dân tộc Việt Nam trên con đường xây dựng và bảo vệ Tổ quốc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cuộc đời và sự nghiệp của Chủ tịch Hồ Chí Minh là tấm gương sáng ngời về lòng yêu nước, đức hy sinh và tinh thần cống hiến trọn đời cho dân tộc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Như Điếu văn của Ban Chấp hành Trung ương Đảng tại Lễ truy điệu Chủ tịch Hồ Chí Minh đã khẳng định:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+"Dân tộc ta, Nhân dân ta, non sông đất nước ta đã sinh ra Hồ Chủ tịch, người anh hùng dân tộc vĩ đại; và chính Người đã làm rạng rỡ dân tộc ta, Nhân dân ta và non sông đất nước ta."
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Năm 1990, Tổ chức giáo dục, khoa học và văn hóa của Liên hợp quốc (UNESCO) đã tôn vinh Người là:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+“Anh hùng giải phóng dân tộc, danh nhân văn hóa thế giới”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đại hội đại biểu toàn quốc lần thứ IX của Đảng đã khẳng định tư tưởng Hồ Chí Minh là nền tảng tư tưởng, kim chỉ nam cho mọi hành động của Đảng, đồng thời là tài sản tinh thần vô cùng to lớn, quý báu của Đảng và dân tộc ta.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Những nội dung cốt lõi này đã được thể hiện khái quát trên mảng ảnh, kính mời các đồng chí quan sát và nghiên cứu.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cùng với đó, mảng ảnh còn khái quát những nội dung cơ bản về tư tưởng, đạo đức và phong cách Hồ Chí Minh, giúp mỗi cán bộ, chiến sĩ hiểu sâu sắc hơn những giá trị trường tồn mà Người đã để lại cho Đảng, dân tộc và Quân đội nhân dân Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính mời các đồng chí dành thời gian tham quan, nghiên cứu và ghi chép để vận dụng vào quá trình học tập, công tác và rèn luyện.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đồng thời, mảng ảnh cũng khái quát cuộc đời và thân thế sự nghiệp của Chủ tịch Hồ Chí Minh qua những dấu mốc về cuộc đời và sự nghiệp cách mạng là minh chứng hùng hồn nhất và rõ nét nhất, các đồng chí có thể dành thời gian nghiên cứu, tìm hiểu thêm.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính thưa các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cuộc đời và sự nghiệp cách mạng của Chủ tịch Hồ Chí Minh là bản anh hùng ca bất diệt về lòng yêu nước, ý chí kiên cường, đức hy sinh và khát vọng độc lập, tự do của dân tộc Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tư tưởng, đạo đức và phong cách của Người mãi mãi là tài sản tinh thần vô giá của Đảng, của dân tộc và Quân đội nhân dân Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đối với mỗi cán bộ, chiến sĩ hôm nay, học tập và làm theo Bác không chỉ dừng lại ở nhận thức mà phải được cụ thể hóa bằng những việc làm thiết thực: Tuyệt đối trung thành với Đảng, với Tổ quốc và Nhân dân; không ngừng học tập, rèn luyện, nâng cao bản lĩnh chính trị, trình độ quân sự, chấp hành nghiêm kỷ luật Quân đội, sẵn sàng nhận và hoàn thành xuất sắc mọi nhiệm vụ được giao.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Góp phần xây dựng đơn vị vững mạnh toàn diện "mẫu mực, tiêu biểu", xây dựng Quân đội nhân dân Việt Nam cách mạng, chính quy, tinh nhuệ, hiện đại.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Xin được kết thúc phần giới thiệu bằng lời căn dặn thiêng liêng của Chủ tịch Hồ Chí Minh đối với toàn Đảng, toàn dân và toàn quân, cũng là đoạn kết trong bản Di chúc lịch sử mà Người để lại trước lúc đi xa:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+"Điều mong muốn cuối cùng của tôi là: Toàn Đảng, toàn dân ta đoàn kết phấn đấu, xây dựng một nước Việt Nam hòa bình, thống nhất, độc lập, dân chủ và giàu mạnh, góp phần xứng đáng vào sự nghiệp cách mạng thế giới."
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đó cũng là mục tiêu, lý tưởng và trách nhiệm của mỗi cán bộ, chiến sĩ hôm nay: Nguyện suốt đời học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh; quyết tâm cống hiến, xây dựng và bảo vệ vững chắc Tổ quốc Việt Nam xã hội chủ nghĩa, xứng đáng với niềm tin yêu của Đảng, Nhà nước, Quân đội và Nhân dân.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Trân trọng cảm ơn thủ trưởng và các đồng chí đã tham quan Mảng ảnh 3: Chủ tịch Hồ Chí Minh- Cuộc đời và sự nghiệp.
+</p>
+
+  </div>
+</main>
+
+<!-- Fullscreen Playlist Overlay -->
+<div class="playlist-overlay" id="playlistOverlay" aria-hidden="true" role="dialog" aria-label="Playlist">
+  <div class="playlist-modal" role="document" id="playlistModal">
+    <div class="playlist-header">
+      <h4>Playlist</h4>
+      <div>
+        <button class="close-btn" id="closeBtn" aria-label="Đóng playlist">✕</button>
+      </div>
+    </div>
+
+    <div class="playlist-body" id="playlistBody">
+      <ul class="playlist-list" id="trackList">
+        <!-- JS tạo danh sách -->
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Audio element -->
+<audio id="audio" preload="none"></audio>
+
+<script>
+/* === CHỈ SỬA / THÊM Ở ĐÂY: logic để trang biết mình đang ở mục nào và autoplay ===
+   Mọi HTML/CSS bên ngoài không thay đổi.
+*/
+
+/* Danh sách bài đầy đủ (giữ cấu trúc page giống file của bạn) */
+const tracks = [
+  // ví dụ: track 1 có page -> khi prev/next tới track 1 sẽ điều hướng
+  { title: "Giới thiệu tổng quan", src: "./audio/giới thiệu.wav", content:"Giới thiệu", page: "./gioithieu.html" },
+  { title: "Mảng ảnh 1: ĐẢNG CỘNG SẢN VIỆT NAM-NGƯỜI TỔ CHỨC VÀ LÃNH ĐẠO MỌI THẮNG LỢI CỦA CÁCH MẠNG VIỆT NAM", src: "./audio/mảng 1.wav", content:"Không gian khánh tiết", page: "./demuc1.html" },
+  { title: "Mảng ảnh 2: VIỆT NAM- ĐẤT NƯỚC, CON NGƯỜI",  src: "./audio/mảng 2.wav",  content:"Đề mục 1", page: "./demuc2.html" },
+  { title: "Mảng ảnh 3: CHỦ TỊCH HỒ CHÍ MINH- CUỘC ĐỜI VÀ SỰ NGHIỆP",  src: "./audio/mảng 3.wav",  content:"Đề mục 1", page: "./demuc3.html" },
+  { title: "Mảng ảnh 4: QUÂN ĐỘI TA TRUNG VỚI ĐẢNG, HIẾU VỚI DÂN, SẴN SÀNG CHIẾN ĐẤU, HY SINH VÌ ĐỘC LẬP TỰ DO CỦA TỔ QUỐC, VÌ CNXH; NHIỆM VỤ NÀO CŨNG HOÀN THÀNH, KHÓ KHĂN NÀO CŨNG VƯỢT QUA, KẺ THÙ NÀO CŨNG ĐÁNH THẮNG",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc4.html" },
+  { title: "Mảng ảnh 5: TUỔI TRẺ QUÂN ĐỘI PHẤN ĐẤU XỨNG DANH “BỘ ĐỘI CỤ HỒ” THỜI KỲ MỚI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc5.html" },
+  { title: "Mảng ảnh 6: ĐƠN VỊ CHÚNG TÔI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc6.html" },
+
+
+];
+/* DOM elements (không đổi) */
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const playIcon = document.getElementById("playIcon");
+const repeatBtn = document.getElementById("repeat");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const volumeBtn = document.getElementById("volumeBtn");
+const menuBtn = document.getElementById("menuBtn");
+
+const playlistOverlay = document.getElementById("playlistOverlay");
+const playlistModal = document.getElementById("playlistModal");
+const closeBtn = document.getElementById("closeBtn");
+const trackListEl = document.getElementById("trackList");
+
+let currentIndex = 0;
+let isRepeat = false;
+
+/* Helper: lấy tên file hiện tại (không bao gồm query string) */
+function currentFilename() {
+  const path = location.pathname;
+  const file = path.split('/').pop();
+  return file || 'index.html';
+}
+
+/* Helper: đọc query param */
+function getQueryParam(name) {
+  return new URLSearchParams(location.search).get(name);
+}
+
+/* Helper: thêm ?autoplay=1 nếu cần */
+function addAutoplayParam(page, autoplay) {
+  if (!autoplay) return page;
+  return page + (page.includes('?') ? '&' : '?') + 'autoplay=1';
+}
+
+/* --- render playlist (giữ giống cấu trúc ban đầu) --- */
+function renderPlaylist() {
+  trackListEl.innerHTML = "";
+  tracks.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.dataset.index = i;
+
+    const info = document.createElement("div");
+    info.className = "track-info";
+
+    const title = document.createElement("div");
+    title.className = "track-title";
+    title.textContent = t.title + (t.page ? " ▸" : "");
+
+    const sub = document.createElement("div");
+    sub.className = "track-sub";
+    sub.textContent = `Bài ${i+1}`;
+
+    info.appendChild(title);
+    info.appendChild(sub);
+
+    const btns = document.createElement("div");
+    btns.style.display = "flex";
+    btns.style.gap = "8px";
+    btns.style.alignItems = "center";
+
+    const playNow = document.createElement("button");
+    playNow.className = "circle-btn";
+    playNow.style.width = "40px";
+    playNow.style.height = "40px";
+    playNow.title = "Phát";
+    playNow.ariaLabel = "Phát";
+    playNow.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#083c3f;"><polygon points="8,5 19,12 8,19"/></svg>';
+    playNow.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      loadTrack(i, true);
+    });
+
+    btns.appendChild(playNow);
+    li.appendChild(info);
+    li.appendChild(btns);
+
+    li.addEventListener("click", () => {
+      const track = tracks[i];
+      if (track.page) {
+        // nếu có page -> điều hướng kèm autoplay để trang đích tự phát
+        window.location.href = addAutoplayParam(track.page, true);
+      } else {
+        loadTrack(i, true);
+        closePlaylist();
+      }
+    });
+
+    trackListEl.appendChild(li);
+  });
+}
+
+/* Highlight hiện tại */
+function highlightCurrent() {
+  const items = trackListEl.querySelectorAll("li");
+  items.forEach(li => li.classList.remove("active"));
+  const cur = trackListEl.querySelector(`li[data-index="${currentIndex}"]`);
+  if (cur) cur.classList.add("active");
+}
+
+/* Load track theo index */
+function loadTrack(index, playNow = false) {
+  if (index < 0 || index >= tracks.length) return;
+  currentIndex = index;
+  audio.src = tracks[currentIndex].src;
+  highlightCurrent();
+  if (playNow) {
+    audio.play().catch(()=>{/* bị chặn autoplay có thể xảy ra */});
+    setPlayIcon(true);
+  } else {
+    setPlayIcon(false);
+  }
+}
+
+/* Play/pause */
+function togglePlay() {
+  if (audio.paused) {
+    audio.play().catch(()=>{});
+    setPlayIcon(true);
+  } else {
+    audio.pause();
+    setPlayIcon(false);
+  }
+}
+
+/* Hiển thị icon play/pause */
+function setPlayIcon(playing) {
+  if (playing) {
+    playIcon.innerHTML = '<rect x="7" y="6" width="3" height="12"/><rect x="14" y="6" width="3" height="12"/>';
+  } else {
+    playIcon.innerHTML = '<polygon points="8,5 19,12 8,19"/>';
+  }
+}
+
+/* Prev/Next: wrap-around; nếu target có page -> điều hướng kèm autoplay */
+function prevTrack(){
+  let newIndex = currentIndex - 1;
+  if (newIndex < 0) newIndex = tracks.length - 1; // wrap to last
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+function nextTrack(){
+  let newIndex = currentIndex + 1;
+  if (newIndex >= tracks.length) newIndex = 0; // wrap to first
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+/* Khi audio kết thúc */
+audio.addEventListener("ended", ()=>{
+  if (isRepeat) {
+    audio.currentTime = 0;
+    audio.play();
+    return;
+  }
+  const nextIndex = (currentIndex + 1) % tracks.length;
+  const target = tracks[nextIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(nextIndex, true);
+  }
+});
+
+/* Repeat toggle */
+repeatBtn.onclick = ()=> {
+  isRepeat = !isRepeat;
+  audio.loop = false;
+  repeatBtn.style.background = isRepeat ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Hook up buttons */
+playBtn.onclick = togglePlay;
+prevBtn.onclick = prevTrack;
+nextBtn.onclick = nextTrack;
+
+volumeBtn.onclick = ()=> {
+  audio.muted = !audio.muted;
+  volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Playlist open/close */
+menuBtn.onclick = (e)=> { e.stopPropagation(); openPlaylist(); };
+closeBtn.onclick = (e)=> { e.stopPropagation(); closePlaylist(); };
+
+function openPlaylist(){
+  playlistOverlay.classList.add("open");
+  playlistOverlay.setAttribute("aria-hidden", "false");
+  closeBtn.focus();
+}
+
+function closePlaylist(){
+  playlistOverlay.classList.remove("open");
+  playlistOverlay.setAttribute("aria-hidden", "true");
+  menuBtn.focus();
+}
+
+/* Click ngoài modal đóng */
+playlistOverlay.addEventListener("click", (e) => {
+  if(!playlistModal.contains(e.target)) closePlaylist();
+});
+playlistModal.addEventListener("click", (e) => e.stopPropagation());
+
+/* Keyboard */
+document.addEventListener("keydown", (e)=>{
+  if(e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key && e.key.toLowerCase() === "m") { audio.muted = !audio.muted; volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)"; }
+  else if (e.code === "ArrowRight") nextTrack();
+  else if (e.code === "ArrowLeft") prevTrack();
+  else if (e.code === "Escape" && playlistOverlay.classList.contains("open")) closePlaylist();
+});
+
+/* === INIT: render playlist, detect current page, set currentIndex, autoplay nếu có param === */
+function init() {
+  renderPlaylist();
+
+  const file = currentFilename(); // ex: demuc1.html
+  // tìm track có page trùng file (so sánh basename)
+  const idx = tracks.findIndex(t => t.page && t.page.split('/').pop() === file);
+  currentIndex = (idx >= 0) ? idx : 0;
+
+  highlightCurrent();
+
+  const shouldAuto = getQueryParam('autoplay') === '0';
+  loadTrack(currentIndex, shouldAuto);
+}
+
+init();
+
+/* === KẾT THÚC PHẦN SCRIPT SỬA === */
+</script>
+
+</body>
+</html>

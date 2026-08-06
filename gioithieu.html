@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giới Thiệu Tổng Quan Phòng Hồ Chí Minh</title>
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+
+background:
+  radial-gradient(ellipse at 12% 18%, rgba(255,215,235,0.9) 0 12%, transparent 45%),
+  radial-gradient(ellipse at 82% 22%, rgba(255,250,210,0.85) 0 14%, transparent 48%),
+  radial-gradient(ellipse at 35% 85%, rgba(210,255,235,0.85) 0 16%, transparent 55%),
+  radial-gradient(ellipse at 95% 95%, rgba(230,240,255,0.8) 0 14%, transparent 50%),
+  linear-gradient(180deg, #fff6ef 0%, #f3fff8 60%, #effff7 100%);
+
+}
+
+  /* Thanh player */
+  .player-bar{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:#5fa8ad;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:16px;
+    box-shadow:0 -4px 10px rgba(0,0,0,0.1);
+    z-index:30;
+    padding: 18px 0;
+  }
+
+.circle-btn{
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,0.35);
+
+  /* Màu nền fallback cho trình duyệt cũ */
+  background:rgba(255,255,255,0.22);
+
+  /* Glassmorphism (có fallback) */
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color: transparent;
+
+  box-shadow:
+    0 6px 16px rgba(0,0,0,0.18),
+    inset 0 1px 1px rgba(255,255,255,0.35);
+
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    background .18s ease;
+}
+
+
+  .circle-btn:hover{
+    background:rgba(255,255,255,0.4);
+    transform:scale(1.05);
+  }
+
+  .play-btn{
+    width:75px;
+    height:75px;
+    background:rgba(255,255,255,0.35);
+  }
+
+  .circle-btn svg{
+    width:26px;
+    height:26px;
+    fill:#083c3f;
+  }
+
+  .play-btn svg{
+    width:32px;
+    height:32px;
+  }
+
+  /* Fullscreen playlist overlay */
+  .playlist-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(4,12,14,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 180ms ease;
+  }
+
+  .playlist-overlay.open{
+    display:flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.995); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* Playlist modal content */
+  .playlist-modal{
+    width:100%;
+    max-width:900px;
+    max-height:90%;
+    background:#ffffff;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  .playlist-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    border-bottom:1px solid rgba(8,60,63,0.06);
+    background:linear-gradient(90deg, rgba(95,168,173,0.03), rgba(95,168,173,0.01));
+  }
+
+  .playlist-header h4{
+    margin:0;
+    color:#083c3f;
+    font-size:18px;
+  }
+
+  .close-btn{
+    background:transparent;
+    border:none;
+    font-size:20px;
+    cursor:pointer;
+    padding:8px;
+    border-radius:8px;
+  }
+
+  .close-btn:hover{
+    background:rgba(0,0,0,0.06);
+  }
+
+  .playlist-body{
+    padding:12px;
+    overflow:auto;
+    flex:1;
+  }
+
+  .playlist-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .playlist-list li{
+    padding:12px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    transition:0.12s;
+    background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0));
+  }
+
+  .playlist-list li:hover{
+    background:rgba(95,168,173,0.06);
+    transform: translateY(-1px);
+  }
+
+  .playlist-list li.active{
+    background:linear-gradient(90deg, rgba(95,168,173,0.12), rgba(95,168,173,0.06));
+    border-left:4px solid #08585a;
+  }
+
+  .track-info{
+    display:flex;
+    flex-direction:column;
+  }
+
+  .track-title{
+    font-weight:600;
+    color:#063233;
+  }
+
+  .track-sub{
+    font-size:12px;
+    color:#6b7a7a;
+  }
+
+  /* Main content spacing so player doesn't cover */
+  main{
+    padding-bottom:120px;
+  }
+  .content_main{
+    margin-top:40px;
+    text-align:center;
+  }
+.hero-img{
+    width:70%;
+    height:auto;
+    object-fit:cover;
+    margin-bottom:10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+  }
+  .content{
+    max-width:1000px;
+    margin:0 auto 60px;
+    padding:0 12px;
+  }
+  .content p{
+    font-style: italic;
+    text-indent: 1.5em;
+    margin:10px 5px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  @media(max-width:600px){
+    .circle-btn{width:38px;height:38px;}
+    .play-btn{width:64px;height:64px;}
+    .playlist-modal{max-width:100%; max-height:100%; border-radius:8px;}
+    .playlist-header h4{font-size:16px;}
+    .hero-img{height:auto; width:100%;}
+  }
+ 
+</style>
+</head>
+<body>
+
+<div class="player-bar">
+
+  <!-- Previous -->
+  <button class="circle-btn" id="prev" title="Previous" aria-label="Previous">
+    <svg viewBox="0 0 24 24">
+      <polygon points="11,12 18,18 18,6"/>
+      <rect x="6" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Play -->
+  <button class="circle-btn play-btn" id="play" title="Play / Pause" aria-label="Play / Pause">
+    <svg id="playIcon" viewBox="0 0 24 24">
+      <polygon points="8,5 19,12 8,19"/>
+    </svg>
+  </button>
+
+  <!-- Next -->
+  <button class="circle-btn" id="next" title="Next" aria-label="Next">
+    <svg viewBox="0 0 24 24">
+      <polygon points="13,12 6,6 6,18"/>
+      <rect x="16" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Volume -->
+  <button class="circle-btn" id="volumeBtn" title="Mute" aria-label="Mute">
+    <svg viewBox="0 0 24 24">
+      <polygon points="3,9 7,9 12,5 12,19 7,15 3,15"/>
+      <path d="M16 8 Q20 12 16 16" stroke="#083c3f" stroke-width="2" fill="none"/>
+    </svg>
+  </button>
+
+  <!-- Repeat -->
+  <button class="circle-btn" id="repeat" title="Repeat current" aria-label="Repeat">
+    <svg viewBox="0 0 24 24">
+      <path d="M7 7h10v3l4-4-4-4v3H5v6" fill="#083c3f"/>
+      <path d="M17 17H7v-3l-4 4 4 4v-3h12v-6" fill="#083c3f"/>
+    </svg>
+  </button>
+
+  <!-- Menu -->
+  <button class="circle-btn" id="menuBtn" title="Menu / Playlist" aria-label="Menu / Playlist">
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="6" width="16" height="2"/>
+      <rect x="4" y="11" width="16" height="2"/>
+      <rect x="4" y="16" width="10" height="2"/>
+    </svg>
+  </button>
+
+</div>
+
+<main>
+  <div class="content_main">
+     <h4 style="color: red; font-size: clamp(10px, 5vw, 20px);">GIỚI THIỆU TỔNG QUAN</h4>
+     <h4 style="color: rgb(131, 8, 8);">PHÒNG HỒ CHÍ MINH<p style="margin: 5px;"></p></h4>
+  </div>
+  <img class="hero-img" src="./1. Trang bìa/Ảnh Phòng HCM.jpg" alt="">
+  <div class="content">
+
+<p>Kính thưa thủ trưởng,</p>
+
+<p>Kính thưa toàn thể các đồng chí!</p>
+
+<p>Rất vinh dự được đón thủ trưởng và các đồng chí đến tham quan Phòng Hồ Chí Minh của Tiểu đoàn. Kính chúc thủ trưởng và các đồng chí có một buổi tham quan, trải nghiệm ý nghĩa và thật bổ ích.</p>
+
+<p>Kính thưa toàn thể các đồng chí!</p>
+
+<p>Phòng Hồ Chí Minh là thiết chế văn hóa trong Quân đội nhân dân Việt Nam; ở đơn vị chúng ta, hoạt động Phòng Hồ Chí Minh đặt dưới sự lãnh đạo của Đảng ủy, quản lý của chỉ huy Tiểu đoàn và sự hướng dẫn nghiệp vụ của Ban Chính trị Trung đoàn. Hoạt động Phòng Hồ Chí Minh có vai trò quan trọng đối với công tác giáo dục chính trị tư tưởng; nâng cao đời sống văn hóa tinh thần cán bộ, chiến sỹ trong Tiểu đoàn, góp phần xây dựng bản lĩnh chính trị, phát huy phẩm chất, giá trị văn hóa “Bộ đội Cụ Hồ” thời kỳ mới.</p>
+
+<p>Phòng Hồ Chí Minh của Tiểu đoàn được đầu tư xây dựng khang trang vào năm 2017 theo mẫu thống nhất của Tổng cục Chính trị với diện tích sử dụng là 160 mét vuông. Khuôn viên bên ngoài của Phòng Hồ Chí Minh bố trí giá hoa, chậu cảnh tạo không gian thoáng đãng. Phía trước Phòng Hồ Chí Minh có sân khấu là nơi diễn ra các hoạt động văn hóa, văn nghệ ngoài trời của Tiểu đoàn.</p>
+
+<p>Phòng Hồ Chí Minh Tiểu đoàn có 5 nội dung hoạt động chính:</p>
+
+<p><strong>Một là, hoạt động thông tin, tuyên truyền cổ động:</strong> Nhằm tuyên truyền nhiệm vụ, các phong trào thi đua, gương người tốt, việc tốt và các sự kiện nổi bật bằng nhiều hình thức phong phú, góp phần định hướng tư tưởng cho cán bộ, chiến sĩ.</p>
+
+<p><strong>Hai là, hoạt động sách, báo:</strong> Duy trì văn hóa đọc thông qua việc bổ sung, luân chuyển sách, báo mới; giới thiệu sách hay, khuyến khích cán bộ, chiến sĩ đọc sách để nâng cao kiến thức.</p>
+
+<p><strong>Ba là, hoạt động văn nghệ:</strong> Tổ chức học hát, giao lưu, biểu diễn văn nghệ và các hoạt động tìm hiểu văn hóa, văn nghệ, góp phần nâng cao đời sống tinh thần cho bộ đội.</p>
+
+<p><strong>Bốn là, hoạt động giáo dục truyền thống:</strong> Tổ chức sưu tầm, trưng bày hiện vật, hình ảnh truyền thống; giao lưu, tọa đàm, báo công nhằm giáo dục truyền thống, bồi dưỡng lòng yêu nước và niềm tự hào về Quân đội, đơn vị.</p>
+
+<p><strong>Năm là, hoạt động văn hóa, thể thao và vui chơi giải trí:</strong> Tổ chức các hoạt động văn hóa, thể thao, trò chơi dân gian và phối hợp với địa phương xây dựng môi trường văn hóa, góp phần rèn luyện sức khỏe, nâng cao đời sống tinh thần cho cán bộ, chiến sĩ.</p>
+
+<p><strong>Tổ công tác, các nhóm nghiệp vụ Phòng Hồ Chí Minh</strong></p>
+
+<p>Tổ công tác Phòng Hồ Chí Minh Tiểu đoàn hiện nay gồm 5 đồng chí, với 5 nhóm nghiệp vụ:</p>
+
+<p>- Nhóm thông tin, tuyên truyền cổ động.</p>
+
+<p>- Nhóm hoạt động sách, báo.</p>
+
+<p>- Nhóm hoạt động văn nghệ.</p>
+
+<p>- Nhóm hoạt động giáo dục truyền thống.</p>
+
+<p>- Nhóm hoạt động môi trường văn hóa, thể thao, vui chơi giải trí.</p>
+
+<p><strong>Nội quy và thời gian hoạt động Phòng Hồ Chí Minh</strong></p>
+
+<p>Phòng Hồ Chí Minh là không gian giáo dục truyền thống, nâng cao bản lĩnh chính trị và đạo đức cách mạng cho cán bộ, chiến sỹ. Mọi quân nhân khi vào phòng Hồ Chí Minh phải tuyệt đối chấp hành các quy định sau:</p>
+
+<p>1) Tất cả cán bộ, chiến sỹ đều được hoạt động tại Phòng Hồ Chí Minh theo kế hoạch của chỉ huy Tiểu đoàn, dưới sự điều hành hoạt động của Phòng Hồ Chí Minh; cán bộ, chiến sỹ có nhu cầu tra cứu và tham quan tài liệu sách, báo phải được đăng ký với đồng chí nhân viên Phòng Hồ Chí Minh.</p>
+
+<p>2) Trang phục gọn gàng, chỉnh tề theo quy định của Quân đội; lễ tiết, tác phong quân nhân nghiêm túc, đi lại nhẹ nhàng, lời nói và hành động chuẩn mực.</p>
+
+<p>3) Không mang các vật dụng dễ cháy hoặc các loại vật chất không phù hợp gây mất an toàn hoặc ảnh hưởng đến sự trang nghiêm của phòng Hồ Chí Minh.</p>
+
+<p>4) Không tự ý bật/tắt hệ thống âm thanh, ánh sáng, thay đổi vị trí bố trí trang thiết bị, bàn, ghế, tranh ảnh, kệ, giá, tủ và hệ thống sách, báo; không mang các tài liệu văn hóa phẩm độc hại vào Phòng Hồ Chí Minh.</p>
+
+<p>5) Sử dụng trang thiết bị, máy chiếu, hệ thống âm thanh, ánh sáng, điều hòa đúng quy trình. Dùng xong phải tắt, kiểm tra và bàn giao lại hiện trạng.</p>
+
+<p>6) Luôn đề cao ý thức trách nhiệm giữ gìn phòng Hồ Chí Minh gọn gàng, ngăn nắp, sạch sẽ; không xả rác hoặc tự ý viết, vẽ lên bàn, ghế, tường, tranh ảnh, sách báo,...</p>
+
+<p>7) Các tài liệu, sổ sách, hiện vật trong phòng Hồ Chí Minh chỉ được khai thác, sao chép hoặc đưa ra ngoài khi có được phép của cán bộ phụ trách.</p>
+
+<p>8) Khi phát hiện hư hỏng, mất mát, sự cố kỹ thuật hoặc hành vi vi phạm nội quy, quân nhân phải báo cáo ngay cho cán bộ phụ trách để xử lý kịp thời.</p>
+
+<p>9) Mọi quân nhân vào phòng Hồ Chí Minh đều có trách nhiệm giữ gìn sự tôn nghiêm, xem đây là môi trường giáo dục ý thức chính trị và phẩm chất đạo đức. Quân nhân nào vi phạm, tùy theo tính chất, mức độ sẽ bị xử lý theo quy định của đơn vị.</p>
+
+<p>10) Thời gian hoạt động Phòng Hồ Chí Minh:</p>
+
+<p>- Từ thứ 2 đến thứ 6: Từ 16 giờ 30 đến 17 giờ 30 phút.</p>
+
+<p>- Thứ 7, Chủ Nhật, ngày lễ, tết: Buổi sáng từ 7 giờ đến 10 giờ 30 phút. Buổi chiều từ 14 giờ đến 17 giờ 30 phút.</p>
+
+<p>Kính mời thủ trưởng và các đồng chí vào tham quan bên trong Phòng Hồ Chí Minh của Tiểu đoàn.</p>
+
+</div>
+</main>
+<!-- Fullscreen Playlist Overlay -->
+<div class="playlist-overlay" id="playlistOverlay" aria-hidden="true" role="dialog" aria-label="Playlist">
+  <div class="playlist-modal" role="document" id="playlistModal">
+    <div class="playlist-header">
+      <h4>Playlist</h4>
+      <div>
+        <button class="close-btn" id="closeBtn" aria-label="Đóng playlist">✕</button>
+      </div>
+    </div>
+
+    <div class="playlist-body" id="playlistBody">
+      <ul class="playlist-list" id="trackList"></ul>
+    </div>
+  </div>
+</div>
+<!-- Audio element -->
+<audio id="audio" preload="none"></audio>
+
+<script>
+/* Danh sách bài — thêm thuộc tính `page` nếu muốn điều hướng khi click hàng hoặc prev/next */
+const tracks = [
+  // ví dụ: track 1 có page -> khi prev/next tới track 1 sẽ điều hướng
+  { title: "Giới thiệu tổng quan", src: "./audio/giới thiệu.wav", content:"Giới thiệu", page: "./gioithieu.html" },
+  { title: "Mảng ảnh 1: ĐẢNG CỘNG SẢN VIỆT NAM-NGƯỜI TỔ CHỨC VÀ LÃNH ĐẠO MỌI THẮNG LỢI CỦA CÁCH MẠNG VIỆT NAM", src: "./audio/mảng 1.wav", content:"Không gian khánh tiết", page: "./demuc1.html" },
+  { title: "Mảng ảnh 2: VIỆT NAM- ĐẤT NƯỚC, CON NGƯỜI",  src: "./audio/mảng 2.wav",  content:"Đề mục 1", page: "./demuc2.html" },
+  { title: "Mảng ảnh 3: CHỦ TỊCH HỒ CHÍ MINH- CUỘC ĐỜI VÀ SỰ NGHIỆP",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc3.html" },
+  { title: "Mảng ảnh 4: QUÂN ĐỘI TA TRUNG VỚI ĐẢNG, HIẾU VỚI DÂN, SẴN SÀNG CHIẾN ĐẤU, HY SINH VÌ ĐỘC LẬP TỰ DO CỦA TỔ QUỐC, VÌ CNXH; NHIỆM VỤ NÀO CŨNG HOÀN THÀNH, KHÓ KHĂN NÀO CŨNG VƯỢT QUA, KẺ THÙ NÀO CŨNG ĐÁNH THẮNG",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc4.html" },
+  { title: "Mảng ảnh 5: TUỔI TRẺ QUÂN ĐỘI PHẤN ĐẤU XỨNG DANH “BỘ ĐỘI CỤ HỒ” THỜI KỲ MỚI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc5.html" },
+  { title: "Mảng ảnh 6: ĐƠN VỊ CHÚNG TÔI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc6.html" },
+
+
+];
+
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const playIcon = document.getElementById("playIcon");
+const repeatBtn = document.getElementById("repeat");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const volumeBtn = document.getElementById("volumeBtn");
+const menuBtn = document.getElementById("menuBtn");
+
+const playlistOverlay = document.getElementById("playlistOverlay");
+const playlistModal = document.getElementById("playlistModal");
+const closeBtn = document.getElementById("closeBtn");
+const trackListEl = document.getElementById("trackList");
+
+let currentIndex = 0;
+let isRepeat = false;
+
+/* Render playlist */
+function renderPlaylist() {
+  trackListEl.innerHTML = "";
+  tracks.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.dataset.index = i;
+
+    const info = document.createElement("div");
+    info.className = "track-info";
+
+    const title = document.createElement("div");
+    title.className = "track-title";
+    title.textContent = t.title + (t.page ? " ▸" : "");
+
+    const sub = document.createElement("div");
+    sub.className = "track-sub";
+    sub.textContent = `Bài ${i+1}`;
+
+    info.appendChild(title);
+    info.appendChild(sub);
+
+    const btns = document.createElement("div");
+    btns.style.display = "flex";
+    btns.style.gap = "8px";
+    btns.style.alignItems = "center";
+
+    const playNow = document.createElement("button");
+    playNow.className = "circle-btn";
+    playNow.style.width = "40px";
+    playNow.style.height = "40px";
+    playNow.title = "Phát";
+    playNow.ariaLabel = "Phát";
+    playNow.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#083c3f;"><polygon points="8,5 19,12 8,19"/></svg>';
+    playNow.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      loadTrack(i, true);
+    });
+
+    btns.appendChild(playNow);
+
+    li.appendChild(info);
+    li.appendChild(btns);
+
+    li.addEventListener("click", () => {
+      const track = tracks[i];
+      if (track.page) {
+        // nếu có page thì chuyển trang
+        window.location.href = track.page;
+      } else {
+        loadTrack(i, true);
+        closePlaylist();
+      }
+    });
+
+    trackListEl.appendChild(li);
+  });
+  highlightCurrent();
+}
+
+/* Highlight current */
+function highlightCurrent() {
+  const items = trackListEl.querySelectorAll("li");
+  items.forEach(li => li.classList.remove("active"));
+  const cur = trackListEl.querySelector(`li[data-index="${currentIndex}"]`);
+  if (cur) cur.classList.add("active");
+}
+
+/* Load track */
+function loadTrack(index, playNow = false) {
+  if (index < 0 || index >= tracks.length) return;
+  currentIndex = index;
+  audio.src = tracks[currentIndex].src;
+  highlightCurrent();
+  if (playNow) {
+    audio.play().catch(()=>{});
+    setPlayIcon(true);
+  } else {
+    setPlayIcon(false);
+  }
+}
+
+/* Toggle play */
+function togglePlay() {
+  if (audio.paused) {
+    audio.play().catch(()=>{});
+    setPlayIcon(true);
+  } else {
+    audio.pause();
+    setPlayIcon(false);
+  }
+}
+
+/* Set play icon */
+function setPlayIcon(playing) {
+  if (playing) {
+    playIcon.innerHTML = '<rect x="7" y="6" width="3" height="12"/><rect x="14" y="6" width="3" height="12"/>';
+  } else {
+    playIcon.innerHTML = '<polygon points="8,5 19,12 8,19"/>';
+  }
+}
+
+/* Prev/Next — WRAP-AROUND và chuyển trang nếu target có page */
+function prevTrack(){
+  let newIndex = currentIndex - 1;
+  if (newIndex < 0) newIndex = tracks.length - 1; // wrap to last
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = target.page;
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+function nextTrack(){
+  let newIndex = currentIndex + 1;
+  if (newIndex >= tracks.length) newIndex = 0; // wrap to first
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = target.page;
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+/* Khi audio kết thúc — cũng dùng wrap và chuyển trang nếu cần */
+audio.addEventListener("ended", ()=>{
+  if (isRepeat) {
+    audio.currentTime = 0;
+    audio.play();
+    return;
+  }
+  const nextIndex = (currentIndex + 1) % tracks.length;
+  const target = tracks[nextIndex];
+  if (target && target.page) {
+    window.location.href = target.page;
+  } else {
+    loadTrack(nextIndex, true);
+  }
+});
+
+/* Repeat toggle */
+repeatBtn.onclick = ()=>{
+  isRepeat = !isRepeat;
+  audio.loop = false;
+  repeatBtn.style.background = isRepeat ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Hook up buttons */
+playBtn.onclick = togglePlay;
+prevBtn.onclick = prevTrack;
+nextBtn.onclick = nextTrack;
+
+volumeBtn.onclick = ()=>{
+  audio.muted = !audio.muted;
+  volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Playlist open/close */
+menuBtn.onclick = (e)=>{ e.stopPropagation(); openPlaylist(); };
+closeBtn.onclick = (e)=>{ e.stopPropagation(); closePlaylist(); };
+
+function openPlaylist(){
+  playlistOverlay.classList.add("open");
+  playlistOverlay.setAttribute("aria-hidden", "false");
+  closeBtn.focus();
+}
+
+function closePlaylist(){
+  playlistOverlay.classList.remove("open");
+  playlistOverlay.setAttribute("aria-hidden", "true");
+  menuBtn.focus();
+}
+
+/* Close when clicking outside modal */
+playlistOverlay.addEventListener("click", (e) => {
+  if (!playlistModal.contains(e.target)) closePlaylist();
+});
+playlistModal.addEventListener("click", (e) => e.stopPropagation());
+
+/* Keyboard shortcuts */
+document.addEventListener("keydown", (e)=>{
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key && e.key.toLowerCase() === "m") { audio.muted = !audio.muted; volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)"; }
+  else if (e.code === "ArrowRight") nextTrack();
+  else if (e.code === "ArrowLeft") prevTrack();
+  else if (e.code === "Escape" && playlistOverlay.classList.contains("open")) closePlaylist();
+});
+
+/* Init */
+renderPlaylist();
+loadTrack(0, false);
+</script>
+
+</body>
+</html>

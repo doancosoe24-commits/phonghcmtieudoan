@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề mục 1</title>
+
+<style>
+  body{
+    margin:0;
+    background:white;
+    font-family:Arial, sans-serif;
+    background:
+  radial-gradient(ellipse at 12% 18%, rgba(255,215,235,0.9) 0 12%, transparent 45%),
+  radial-gradient(ellipse at 82% 22%, rgba(255,250,210,0.85) 0 14%, transparent 48%),
+  radial-gradient(ellipse at 35% 85%, rgba(210,255,235,0.85) 0 16%, transparent 55%),
+  radial-gradient(ellipse at 95% 95%, rgba(230,240,255,0.8) 0 14%, transparent 50%),
+  linear-gradient(180deg, #fff6ef 0%, #f3fff8 60%, #effff7 100%);
+  }
+
+  /* Thanh player */
+  .player-bar{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:#5fa8ad;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:16px;
+    box-shadow:0 -4px 10px rgba(0,0,0,0.1);
+    z-index:30;
+    padding: 18px 0;
+  }
+
+  .circle-btn{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    border:none;
+    background:rgba(255,255,255,0.25);
+    backdrop-filter:blur(5px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:0.18s;
+  }
+
+  .circle-btn:hover{
+    background:rgba(255,255,255,0.4);
+    transform:scale(1.05);
+  }
+
+  .play-btn{
+    width:75px;
+    height:75px;
+    background:rgba(255,255,255,0.35);
+  }
+
+  .circle-btn svg{
+    width:26px;
+    height:26px;
+    fill:#083c3f;
+  }
+
+  .play-btn svg{
+    width:32px;
+    height:32px;
+  }
+
+  /* Fullscreen playlist overlay */
+  .playlist-overlay{
+    position:fixed;
+    inset:0; /* top:0; right:0; bottom:0; left:0; */
+    background:rgba(4,12,14,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 180ms ease;
+  }
+
+  .playlist-overlay.open{
+    display:flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.995); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* Playlist modal content */
+  .playlist-modal{
+    width:100%;
+    max-width:900px;
+    max-height:90%;
+    background:#ffffff;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  .playlist-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+    border-bottom:1px solid rgba(8,60,63,0.06);
+    background:linear-gradient(90deg, rgba(95,168,173,0.03), rgba(95,168,173,0.01));
+  }
+
+  .playlist-header h4{
+    margin:0;
+    color:#083c3f;
+    font-size:18px;
+  }
+
+  .close-btn{
+    background:transparent;
+    border:none;
+    font-size:20px;
+    cursor:pointer;
+    padding:8px;
+    border-radius:8px;
+  }
+
+  .close-btn:hover{
+    background:rgba(0,0,0,0.06);
+  }
+
+  .playlist-body{
+    padding:12px;
+    overflow:auto;
+    flex:1;
+  }
+
+  .playlist-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .playlist-list li{
+    padding:12px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    transition:0.12s;
+    background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0));
+  }
+
+  .playlist-list li:hover{
+    background:rgba(95,168,173,0.06);
+    transform: translateY(-1px);
+  }
+
+  .playlist-list li.active{
+    background:linear-gradient(90deg, rgba(95,168,173,0.12), rgba(95,168,173,0.06));
+    border-left:4px solid #08585a;
+  }
+
+  .track-info{
+    display:flex;
+    flex-direction:column;
+  }
+
+  .track-title{
+    font-weight:600;
+    color:#063233;
+  }
+
+  .track-sub{
+    font-size:12px;
+    color:#6b7a7a;
+  }
+
+  /* Main content styling (giữ giống trang chính) */
+  main{
+    padding-bottom:120px; /* cho chừa chỗ player */
+  }
+  .content_main{
+    margin-top: 40px;
+    text-align:center;
+  }
+  .content_main h1{
+    margin:8px 0;
+    color:#b30b0b;
+  }
+  .hero-img{
+    width:70%;
+    height:auto;
+    object-fit:cover;
+    margin-bottom:10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+  }
+  .content{
+    max-width:1000px;
+    margin:0 auto 60px;
+    padding:0 12px;
+  }
+  .content p{
+    font-style: italic;
+    text-indent: 1.5em;
+    margin:10px 5px;
+  }
+
+  /* Responsive */
+  @media(max-width:600px){
+    .circle-btn{width:38px;height:38px;}
+    .play-btn{width:64px;height:64px;}
+    .playlist-modal{max-width:100%; max-height:100%; border-radius:8px;}
+    .playlist-header h4{font-size:16px;}
+    .hero-img{height:auto; width: 100%;}
+  }
+</style>
+</head>
+
+<body>
+
+<div class="player-bar">
+
+  <!-- Previous -->
+  <button class="circle-btn" id="prev" title="Previous" aria-label="Previous">
+    <svg viewBox="0 0 24 24">
+      <polygon points="11,12 18,18 18,6"/>
+      <rect x="6" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Play -->
+  <button class="circle-btn play-btn" id="play" title="Play / Pause" aria-label="Play / Pause">
+    <svg id="playIcon" viewBox="0 0 24 24">
+      <polygon points="8,5 19,12 8,19"/>
+    </svg>
+  </button>
+
+  <!-- Next -->
+  <button class="circle-btn" id="next" title="Next" aria-label="Next">
+    <svg viewBox="0 0 24 24">
+      <polygon points="13,12 6,6 6,18"/>
+      <rect x="16" y="6" width="2" height="12"/>
+    </svg>
+  </button>
+
+  <!-- Volume -->
+  <button class="circle-btn" id="volumeBtn" title="Mute" aria-label="Mute">
+    <svg viewBox="0 0 24 24">
+      <polygon points="3,9 7,9 12,5 12,19 7,15 3,15"/>
+      <path d="M16 8 Q20 12 16 16" stroke="#083c3f" stroke-width="2" fill="none"/>
+    </svg>
+  </button>
+
+  <!-- Repeat -->
+  <button class="circle-btn" id="repeat" title="Repeat current" aria-label="Repeat">
+    <svg viewBox="0 0 24 24">
+      <path d="M7 7h10v3l4-4-4-4v3H5v6" fill="#083c3f"/>
+      <path d="M17 17H7v-3l-4 4 4 4v-3h12v-6" fill="#083c3f"/>
+    </svg>
+  </button>
+
+  <!-- Menu -->
+  <button class="circle-btn" id="menuBtn" title="Menu / Playlist" aria-label="Menu / Playlist">
+    <svg viewBox="0 0 24 24">
+      <rect x="4" y="6" width="16" height="2"/>
+      <rect x="4" y="11" width="16" height="2"/>
+      <rect x="4" y="16" width="10" height="2"/>
+    </svg>
+  </button>
+
+</div>
+
+<main>
+  <div class="content_main">
+   
+  </div>
+
+  <!-- ảnh bìa riêng cho đề mục 1 -->
+  <img class="hero-img" src="./3. Mảng ảnh 1/Mảng ảnh 1.png" alt="Đề mục 1 - bìa">
+  <p style="text-align: center; color: red; font-weight: 700; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;font-size: clamp(10px, 5vw, 20px);">Mảng ảnh 1: ĐẢNG CỘNG SẢN VIỆT NAM-NGƯỜI TỔ CHỨC VÀ LÃNH ĐẠO MỌI THẮNG LỢI CỦA CÁCH MẠNG VIỆT NAM</p>
+  <div class="content">
+    <div class="conten">
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính mời thủ trưởng và các đồng chí tham quan Mảng ảnh 1: Đảng Cộng sản Việt Nam- Người tổ chức và lãnh đạo mọi thắng lợi của cách mạng Việt Nam.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Trong suốt chặng đường lịch sử của dân tộc, từ khi được thành lập Đảng Cộng sản Việt Nam luôn giữ vai trò là người tổ chức, lãnh đạo mọi thắng lợi của cách mạng, đưa dân tộc ta vượt qua muôn vàn gian khổ, giành độc lập, thống nhất đất nước, tiến hành công cuộc đổi mới và từng bước hội nhập, phát triển.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Để giúp cán bộ, chiến sĩ hiểu sâu sắc hơn về quá trình hình thành, phát triển, những thành tựu vẻ vang của Đảng, cũng như bồi đắp niềm tin, lòng tự hào và ý thức trách nhiệm trong sự nghiệp xây dựng và bảo vệ Tổ quốc, sau đây tôi xin giới thiệu đến các đồng chí mảng ảnh “Đảng Cộng sản Việt Nam- Người tổ chức và lãnh đạo mọi thắng lợi của cách mạng Việt Nam”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Bảng ảnh được phân chia thành 4 cụm ảnh:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 1: Hình ảnh chủ đề;
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 2: Những chặng đường vẻ vang của Đảng;
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 3: Những thắng lợi lịch sử trong công cuộc đổi mới dưới sự lãnh đạo của Đảng;
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm 4: Tổng Bí thư Đảng Cộng sản Việt Nam qua các thời kỳ.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính thưa các đồng chí.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Bên trái phía trên là hình ảnh chủ đề của toàn bộ mảng ảnh. Ta thấy ở đây hình ảnh cờ đỏ sao vàng nằm gọn trong biểu tượng “búa- liềm”, “búa” là đại diện cho giai cấp công nhân, “lưỡi liềm” đại diện cho giai cấp nông dân, thể hiện rõ Đảng Cộng sản Việt Nam là đội tiền phong của giai cấp công nhân, Nhân dân lao động và của dân tộc Việt Nam. Phần dưới của biểu tượng là hình ảnh một đất nước Việt Nam năng động, phát triển; đây cũng là biểu tượng thể hiện rõ nét những thắng lợi của cách mạng Việt Nam hơn 40 năm đổi mới.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Nhân dịp kỷ niệm 30 năm ngày thành lập Đảng, Chủ tịch Hồ Chí Minh đã khẳng định: “Ngoài lợi ích của Nhân dân, Đảng ta không có lợi ích gì khác. Vì vậy mà Đảng ta được dân tin, dân phục, dân yêu. Ngày nay, nhiệm vụ của Đảng ta là lãnh đạo quần chúng đánh thắng tình trạng nghèo nàn và lạc hậu, xây dựng đời sống ấm no sung sướng cho Nhân dân. Như thế là xây dựng chủ nghĩa xã hội”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Vâng, lời Bác dạy trải qua quá trình hơn 96 năm xây dựng và trưởng thành Đảng ta đã thể hiện rõ vai trò của người cầm lái, sáng suốt đưa con thuyền cách mạng Việt Nam đi từ thắng lợi này đến thắng lợi khác, được thể hiện đậm nét qua những chặng đường vẻ vang của Đảng.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cuối thế kỷ XVIII, đầu thế kỷ XIX, sau khi thực dân Pháp đô hộ nước ta, chúng áp đặt chính sách cai trị thực dân, tiến hành cấu kết với giai cấp địa chủ để bóc lột kinh tế và áp bức Nhân dân ta. Trước sự xâm lược của thực dân Pháp, phong trào yêu nước của Nhân dân ta chống thực dân Pháp diễn ra liên tục và sôi nổi nhưng không mang lại kết quả do thiếu một đường lối cứu nước đúng đắn, thiếu một tổ chức lãnh đạo có khả năng tập hợp sức mạnh của toàn dân tộc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đảng Cộng sản Việt Nam ra đời ngày 3/2/1930 tại Cửu Long- Hương Cảng- Trung Quốc, trên cơ sở hợp nhất ba tổ chức Cộng sản là: Đông Dương Cộng sản Đảng, An Nam Cộng sản Đảng và Đông Dương Cộng sản Liên đoàn.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Sự ra đời của Đảng Cộng sản Việt Nam đánh dấu bước ngoặc lịch sử của cách mạng Việt Nam, chấm dứt sự khủng hoảng đường lối lãnh đạo. Từ đây cách mạng Việt Nam đã có một chính Đảng lãnh đạo, mà tổ chức đó là người đại diện, bảo vệ lợi ích của giai cấp công nhân, nông dân và các tầng lớp Nhân dân lao động khác.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+“Đảng ra đời giữa ngày tháng gian nan<br>
+Phá áp bức đập tan xiềng nô lệ<br>
+Trong đêm tối đã tìm ra chân lý<br>
+Chủ nghĩa Mác - Lê nin ánh sáng soi đường”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Ngay sau khi ra đời, trong Cương lĩnh chính trị đầu tiên, Đảng đã xác định nhiệm vụ đánh đổ ách thống trị của đế quốc và tay sai, giành độc lập dân tộc, tự do, dân chủ cho Nhân dân.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cao trào Xô viết- Nghệ Tĩnh (1930- 1931) là đỉnh cao của phong trào cách mạng trong những năm đầu Đảng lãnh đạo. Tuy chỉ tồn tại khoảng 7 tháng, nhưng phong trào đã khẳng định vai trò lãnh đạo của Đảng, hình thành chính quyền cách mạng của công- nông ở một số địa phương và được xem là cuộc tổng diễn tập đầu tiên, tạo tiền đề cho thắng lợi của Cách mạng Tháng Tám năm 1945.
+</p>
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Chỉ sau 15 năm kể từ ngày thành lập, Đảng đã lãnh đạo toàn dân tiến hành thắng lợi Cách mạng Tháng Tám năm 1945, giành chính quyền trong cả nước. Ngày 2/9/1945, tại Quảng trường Ba Đình, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập, khai sinh nước Việt Nam Dân chủ Cộng hòa- Nhà nước công nông đầu tiên ở Đông Nam Á, mở ra kỷ nguyên độc lập, tự do cho dân tộc.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Ngay sau khi giành được độc lập, nước ta tiếp tục phải đối mặt với cuộc xâm lược lần thứ hai của thực dân Pháp. Sau 9 năm trường kỳ kháng chiến, dưới sự lãnh đạo của Đảng và Chủ tịch Hồ Chí Minh, đỉnh cao là Chiến dịch Đông Xuân 1953 - 1954 và Chiến thắng Điện Biên Phủ “lừng lẫy năm châu, chấn động địa cầu”, buộc thực dân Pháp phải ký Hiệp định Giơ-ne-vơ, chấm dứt chiến tranh xâm lược ở Đông Dương.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tuy nhiên, đế quốc Mỹ tiếp tục thay chân thực dân Pháp tiến hành chiến tranh xâm lược Việt Nam. Phát huy sức mạnh đại đoàn kết toàn dân tộc, dưới sự lãnh đạo của Đảng, sau gần 21 năm kháng chiến, quân và dân ta đã làm nên Đại thắng mùa Xuân năm 1975, mà đỉnh cao là Chiến dịch Hồ Chí Minh lịch sử, giải phóng hoàn toàn miền Nam, thống nhất đất nước, đưa cả nước bước vào thời kỳ độc lập, thống nhất và đi lên chủ nghĩa xã hội.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Những thắng lợi đó không chỉ khẳng định ý chí quật cường của dân tộc Việt Nam mà còn là minh chứng sinh động cho bản lĩnh, trí tuệ và năng lực lãnh đạo của Đảng Cộng sản Việt Nam trong việc tập hợp sức mạnh toàn dân tộc, vượt qua mọi khó khăn, thử thách để giành độc lập, tự do và thống nhất đất nước.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Sau khi non sông thu về một mối, Đảng tiếp tục lãnh đạo Nhân dân xây dựng chủ nghĩa xã hội trên phạm vi cả nước. Mỗi kỳ Đại hội là một dịp Đảng đánh giá nhìn nhận quá trình lãnh đạo xây dựng đất nước trong nhiệm kỳ qua và đề ra phương hướng lãnh đạo cách mạng trong những giai đoạn tiếp theo.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đại hội đại biểu toàn quốc lần thứ XIV của là sự kiện chính trị đặc biệt trọng đại của toàn Đảng, toàn dân, toàn quân ta; là dấu mốc mở ra chặng đường phát triển mới của đất nước trong bối cảnh, cục diện và mục tiêu mới; là Đại hội của ý chí tự chủ chiến lược, tự lực, tự cường, tự hào dân tộc, của khát vọng vươn lên, của niềm tin son sắt vào con đường mà Đảng, Bác Hồ và Nhân dân ta đã lựa chọn.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đại hội XIV đã xác định mục tiêu phát triển đất nước trong giai đoạn mới, nội dung mục tiêu đã thể hiện rõ trên mảng ảnh. Sau khi tôi giới thiệu xong, thời gian còn lại mời các đồng chí tham quan, ghi chép, học tập.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đường lối đổi mới đúng đắn cùng những chủ trương, chính sách phù hợp của Đảng đã tạo nên những chuyển biến mạnh mẽ trên mọi lĩnh vực của đời sống xã hội. Từ một đất nước chịu nhiều hậu quả nặng nề của chiến tranh, kinh tế còn nghèo nàn, lạc hậu, đến nay Việt Nam đã vươn lên đạt được nhiều thành tựu quan trọng, có ý nghĩa lịch sử. Những cụm ảnh sau đây sẽ minh chứng rõ nét cho những thành quả đó, phản ánh sinh động quá trình công nghiệp hóa, hiện đại hóa, hội nhập quốc tế và phát triển bền vững của đất nước dưới sự lãnh đạo của Đảng.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Cụm ảnh gồm 4 ảnh các đồng chí quan sát đó là thành tựu nổi bật của đất nước trên lĩnh vực kinh tế trong thời kỳ đổi mới dưới sự lãnh đạo của Đảng. Từ một nền kinh tế còn nhiều khó khăn, Việt Nam đã vươn lên trở thành một trong những quốc gia xuất khẩu gạo hàng đầu thế giới; công nghiệp, năng lượng và dầu khí không ngừng phát triển; kết cấu hạ tầng giao thông ngày càng hiện đại, đồng bộ; hội nhập kinh tế quốc tế ngày càng sâu rộng, góp phần nâng cao đời sống Nhân dân, thúc đẩy phát triển bền vững và củng cố tiềm lực, vị thế của đất nước.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Nếu như cụm ảnh trước phản ánh những thành tựu nổi bật trên lĩnh vực kinh tế, thì cụm ảnh gồm 6 ảnh này khẳng định sự phát triển toàn diện của đất nước trên các lĩnh vực chính trị, văn hóa, xã hội, quốc phòng và an ninh dưới sự lãnh đạo của Đảng. Đảng luôn quan tâm phát huy quyền làm chủ của Nhân dân thông qua các cuộc bầu cử Quốc hội và Hội đồng Nhân dân các cấp; chăm lo giáo dục, đào tạo thế hệ trẻ; thực hiện hiệu quả các chính sách an sinh xã hội, xóa đói giảm nghèo; đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước; đồng thời xây dựng nền quốc phòng toàn dân, thế trận an ninh Nhân dân vững mạnh, giữ vững môi trường hòa bình, ổn định để xây dựng và phát triển đất nước.
+</p>
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Thưa toàn thể các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Hơn 96 năm qua, Đảng ta ngày càng khẳng định vị thế lãnh đạo của mình đối với sự nghiệp cách mạng của đất nước, điều đó được thể hiện sâu sắc tại những chặng đường vẻ vang của Đảng. Đồng thời, chúng ta không thể quên vai trò to lớn của Chủ tịch Hồ Chí Minh, Người đã sáng lập và rèn luyện Đảng ta. Từ khi thành lập cho đến nay, Đảng ta đã trải qua 14 kỳ đại hội và 11 đồng chí Tổng Bí thư. Để hiểu rõ hơn về lịch sử của Đảng và các đồng chí Tổng Bí thư Đảng Cộng Sản Việt Nam qua các kỳ, mời các đồng chí có thể nghiên cứu những chặng đường vẻ vang của Đảng đã khái quát quá trình lãnh đạo từ khi thành lập ngày 3/2/1930 đến nay và thân thế sự nghiệp của các đồng chí Tổng Bí thư.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Kính thưa các đồng chí!
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Qua những hình ảnh vừa được giới thiệu, chúng ta càng thêm tự hào về chặng đường hơn 96 năm xây dựng, chiến đấu và trưởng thành của Đảng Cộng sản Việt Nam. Thực tiễn lịch sử đã khẳng định: dưới sự lãnh đạo của Đảng, dân tộc ta đã làm nên những kỳ tích vĩ đại, giữ vững độc lập, chủ quyền, thống nhất đất nước và đưa Việt Nam ngày càng phát triển, có vị thế, uy tín cao trên trường quốc tế.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đối với mỗi cán bộ, chiến sĩ hôm nay, niềm tự hào đó phải được chuyển hóa thành hành động thiết thực. Mỗi đồng chí cần tuyệt đối trung thành với Đảng, với Tổ quốc và Nhân dân; không ngừng học tập, rèn luyện, nâng cao bản lĩnh chính trị, trình độ quân sự, ý thức tổ chức kỷ luật; tích cực học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh; xây dựng phẩm chất "Bộ đội Cụ Hồ" trong thời kỳ mới.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đồng thời, cần nêu cao tinh thần cảnh giác cách mạng, kiên quyết đấu tranh phản bác các quan điểm sai trái, thù địch; sử dụng mạng xã hội đúng quy định; giữ vững trận địa tư tưởng của Đảng trong Quân đội; sẵn sàng nhận và hoàn thành xuất sắc mọi nhiệm vụ được giao.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Tin tưởng rằng, với truyền thống vẻ vang của dân tộc, của Đảng và Quân đội nhân dân Việt Nam anh hùng, mỗi cán bộ, chiến sĩ sẽ tiếp tục phát huy ý chí quyết tâm, đoàn kết, sáng tạo, ra sức thi đua học tập, rèn luyện, góp phần xây dựng đơn vị vững mạnh toàn diện "mẫu mực, tiêu biểu", xây dựng Quân đội nhân dân Việt Nam cách mạng, chính quy, tinh nhuệ, hiện đại, cùng toàn Đảng, toàn dân bảo vệ vững chắc Tổ quốc Việt Nam xã hội chủ nghĩa trong mọi tình huống.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Xin được khép lại phần giới thiệu mảng ảnh bằng những vần thơ trong bài thơ "Ơn Đảng" do tác giả Mai Ngọc Thoan sáng tác:
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+“Ta nguyện mãi... một lòng theo Đảng<br>
+Giữ biển trời, tươi sáng trong xanh<br>
+Hiểm nguy nào cũng chẳng chòng chành<br>
+Máu, xương sẵn đổi ... an lành muôn dân”.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Đó không chỉ là lời thơ, mà còn là lời thề danh dự, là ý chí và quyết tâm của người cán bộ, chiến sĩ Tiểu đoàn, nguyện trung thành vô hạn với Đảng, với Tổ quốc và Nhân dân, sẵn sàng hy sinh để bảo vệ vững chắc độc lập, chủ quyền và cuộc sống bình yên của đất nước.
+</p>
+
+<p style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
+Trân trọng cảm ơn thủ trưởng và các đồng chí đã tham quan Mảng ảnh 1: Đảng Cộng sản Việt Nam- Người tổ chức và lãnh đạo mọi thắng lợi của cách mạng Việt Nam.
+</p>
+
+
+  </div>
+</main>
+
+<!-- Fullscreen Playlist Overlay -->
+<div class="playlist-overlay" id="playlistOverlay" aria-hidden="true" role="dialog" aria-label="Playlist">
+  <div class="playlist-modal" role="document" id="playlistModal">
+    <div class="playlist-header">
+      <h4>Playlist</h4>
+      <div>
+        <button class="close-btn" id="closeBtn" aria-label="Đóng playlist">✕</button>
+      </div>
+    </div>
+
+    <div class="playlist-body" id="playlistBody">
+      <ul class="playlist-list" id="trackList">
+        <!-- JS tạo danh sách -->
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+<!-- Audio element -->
+<audio id="audio" preload="none"></audio>
+
+<script>
+/* === CHỈ SỬA / THÊM Ở ĐÂY: logic để trang biết mình đang ở mục nào và autoplay ===
+   Mọi HTML/CSS bên ngoài không thay đổi.
+*/
+
+/* Danh sách bài đầy đủ (giữ cấu trúc page giống file của bạn) */
+
+
+const tracks = [
+  // ví dụ: track 1 có page -> khi prev/next tới track 1 sẽ điều hướng
+  { title: "Giới thiệu tổng quan", src: "./audio/giới thiệu.wav", content:"Giới thiệu", page: "./gioithieu.html" },
+  { title: "Mảng ảnh 1: ĐẢNG CỘNG SẢN VIỆT NAM-NGƯỜI TỔ CHỨC VÀ LÃNH ĐẠO MỌI THẮNG LỢI CỦA CÁCH MẠNG VIỆT NAM", src: "./audio/mảng 1.wav", content:"Không gian khánh tiết", page: "./demuc1.html" },
+  { title: "Mảng ảnh 2: VIỆT NAM- ĐẤT NƯỚC, CON NGƯỜI",  src: "./audio/mảng 2.wav",  content:"Đề mục 1", page: "./demuc2.html" },
+  { title: "Mảng ảnh 3: CHỦ TỊCH HỒ CHÍ MINH- CUỘC ĐỜI VÀ SỰ NGHIỆP",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc3.html" },
+  { title: "Mảng ảnh 4: QUÂN ĐỘI TA TRUNG VỚI ĐẢNG, HIẾU VỚI DÂN, SẴN SÀNG CHIẾN ĐẤU, HY SINH VÌ ĐỘC LẬP TỰ DO CỦA TỔ QUỐC, VÌ CNXH; NHIỆM VỤ NÀO CŨNG HOÀN THÀNH, KHÓ KHĂN NÀO CŨNG VƯỢT QUA, KẺ THÙ NÀO CŨNG ĐÁNH THẮNG",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc4.html" },
+  { title: "Mảng ảnh 5: TUỔI TRẺ QUÂN ĐỘI PHẤN ĐẤU XỨNG DANH “BỘ ĐỘI CỤ HỒ” THỜI KỲ MỚI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc5.html" },
+  { title: "Mảng ảnh 6: ĐƠN VỊ CHÚNG TÔI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc6.html" },
+
+
+];
+
+/* DOM elements (không đổi) */
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const playIcon = document.getElementById("playIcon");
+const repeatBtn = document.getElementById("repeat");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const volumeBtn = document.getElementById("volumeBtn");
+const menuBtn = document.getElementById("menuBtn");
+
+const playlistOverlay = document.getElementById("playlistOverlay");
+const playlistModal = document.getElementById("playlistModal");
+const closeBtn = document.getElementById("closeBtn");
+const trackListEl = document.getElementById("trackList");
+
+let currentIndex = 0;
+let isRepeat = false;
+
+/* Helper: lấy tên file hiện tại (không bao gồm query string) */
+function currentFilename() {
+  const path = location.pathname;
+  const file = path.split('/').pop();
+  return file || 'index.html';
+}
+
+/* Helper: đọc query param */
+function getQueryParam(name) {
+  return new URLSearchParams(location.search).get(name);
+}
+
+/* Helper: thêm ?autoplay=1 nếu cần */
+function addAutoplayParam(page, autoplay) {
+  if (!autoplay) return page;
+  return page + (page.includes('?') ? '&' : '?') + 'autoplay=1';
+}
+
+/* --- render playlist (giữ giống cấu trúc ban đầu) --- */
+function renderPlaylist() {
+  trackListEl.innerHTML = "";
+  tracks.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.dataset.index = i;
+
+    const info = document.createElement("div");
+    info.className = "track-info";
+
+    const title = document.createElement("div");
+    title.className = "track-title";
+    title.textContent = t.title + (t.page ? " ▸" : "");
+
+    const sub = document.createElement("div");
+    sub.className = "track-sub";
+    sub.textContent = `Bài ${i+1}`;
+
+    info.appendChild(title);
+    info.appendChild(sub);
+
+    const btns = document.createElement("div");
+    btns.style.display = "flex";
+    btns.style.gap = "8px";
+    btns.style.alignItems = "center";
+
+    const playNow = document.createElement("button");
+    playNow.className = "circle-btn";
+    playNow.style.width = "40px";
+    playNow.style.height = "40px";
+    playNow.title = "Phát";
+    playNow.ariaLabel = "Phát";
+    playNow.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#083c3f;"><polygon points="8,5 19,12 8,19"/></svg>';
+    playNow.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      loadTrack(i, true);
+    });
+
+    btns.appendChild(playNow);
+    li.appendChild(info);
+    li.appendChild(btns);
+
+    li.addEventListener("click", () => {
+      const track = tracks[i];
+      if (track.page) {
+        // nếu có page -> điều hướng kèm autoplay để trang đích tự phát
+        window.location.href = addAutoplayParam(track.page, true);
+      } else {
+        loadTrack(i, true);
+        closePlaylist();
+      }
+    });
+
+    trackListEl.appendChild(li);
+  });
+}
+
+/* Highlight hiện tại */
+function highlightCurrent() {
+  const items = trackListEl.querySelectorAll("li");
+  items.forEach(li => li.classList.remove("active"));
+  const cur = trackListEl.querySelector(`li[data-index="${currentIndex}"]`);
+  if (cur) cur.classList.add("active");
+}
+
+/* Load track theo index */
+function loadTrack(index, playNow = false) {
+  if (index < 0 || index >= tracks.length) return;
+  currentIndex = index;
+  audio.src = tracks[currentIndex].src;
+  highlightCurrent();
+  if (playNow) {
+    audio.play().catch(()=>{/* bị chặn autoplay có thể xảy ra */});
+    setPlayIcon(true);
+  } else {
+    setPlayIcon(false);
+  }
+}
+
+/* Play/pause */
+function togglePlay() {
+  if (audio.paused) {
+    audio.play().catch(()=>{});
+    setPlayIcon(true);
+  } else {
+    audio.pause();
+    setPlayIcon(false);
+  }
+}
+
+/* Hiển thị icon play/pause */
+function setPlayIcon(playing) {
+  if (playing) {
+    playIcon.innerHTML = '<rect x="7" y="6" width="3" height="12"/><rect x="14" y="6" width="3" height="12"/>';
+  } else {
+    playIcon.innerHTML = '<polygon points="8,5 19,12 8,19"/>';
+  }
+}
+
+/* Prev/Next: wrap-around; nếu target có page -> điều hướng kèm autoplay */
+function prevTrack(){
+  let newIndex = currentIndex - 1;
+  if (newIndex < 0) newIndex = tracks.length - 1; // wrap to last
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+function nextTrack(){
+  let newIndex = currentIndex + 1;
+  if (newIndex >= tracks.length) newIndex = 0; // wrap to first
+  const target = tracks[newIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(newIndex, true);
+  }
+}
+
+/* Khi audio kết thúc */
+audio.addEventListener("ended", ()=>{
+  if (isRepeat) {
+    audio.currentTime = 0;
+    audio.play();
+    return;
+  }
+  const nextIndex = (currentIndex + 1) % tracks.length;
+  const target = tracks[nextIndex];
+  if (target && target.page) {
+    window.location.href = addAutoplayParam(target.page, true);
+  } else {
+    loadTrack(nextIndex, true);
+  }
+});
+
+/* Repeat toggle */
+repeatBtn.onclick = ()=> {
+  isRepeat = !isRepeat;
+  audio.loop = false;
+  repeatBtn.style.background = isRepeat ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Hook up buttons */
+playBtn.onclick = togglePlay;
+prevBtn.onclick = prevTrack;
+nextBtn.onclick = nextTrack;
+
+volumeBtn.onclick = ()=> {
+  audio.muted = !audio.muted;
+  volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
+};
+
+/* Playlist open/close */
+menuBtn.onclick = (e)=> { e.stopPropagation(); openPlaylist(); };
+closeBtn.onclick = (e)=> { e.stopPropagation(); closePlaylist(); };
+
+function openPlaylist(){
+  playlistOverlay.classList.add("open");
+  playlistOverlay.setAttribute("aria-hidden", "false");
+  closeBtn.focus();
+}
+
+function closePlaylist(){
+  playlistOverlay.classList.remove("open");
+  playlistOverlay.setAttribute("aria-hidden", "true");
+  menuBtn.focus();
+}
+
+/* Click ngoài modal đóng */
+playlistOverlay.addEventListener("click", (e) => {
+  if(!playlistModal.contains(e.target)) closePlaylist();
+});
+playlistModal.addEventListener("click", (e) => e.stopPropagation());
+
+/* Keyboard */
+document.addEventListener("keydown", (e)=>{
+  if(e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key && e.key.toLowerCase() === "m") { audio.muted = !audio.muted; volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)"; }
+  else if (e.code === "ArrowRight") nextTrack();
+  else if (e.code === "ArrowLeft") prevTrack();
+  else if (e.code === "Escape" && playlistOverlay.classList.contains("open")) closePlaylist();
+});
+
+/* === INIT: render playlist, detect current page, set currentIndex, autoplay nếu có param === */
+function init() {
+  renderPlaylist();
+
+  const file = currentFilename(); // ex: demuc1.html
+  // tìm track có page trùng file (so sánh basename)
+  const idx = tracks.findIndex(t => t.page && t.page.split('/').pop() === file);
+  currentIndex = (idx >= 0) ? idx : 0;
+
+  highlightCurrent();
+
+  const shouldAuto = getQueryParam('autoplay') === '1';
+  loadTrack(currentIndex, shouldAuto);
+}
+
+init();
+
+/* === KẾT THÚC PHẦN SCRIPT SỬA === */
+</script>
+
+</body>
+</html>

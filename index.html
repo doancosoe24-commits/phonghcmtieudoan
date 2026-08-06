@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<title>Phòng Hồ Chí Minh</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: "Segoe UI", Roboto, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  overflow:hidden;
+   background:
+  radial-gradient(ellipse at 12% 18%, rgba(255,215,235,0.9) 0 12%, transparent 45%),
+  radial-gradient(ellipse at 82% 22%, rgba(255,250,210,0.85) 0 14%, transparent 48%),
+  radial-gradient(ellipse at 35% 85%, rgba(210,255,235,0.85) 0 16%, transparent 55%),
+  radial-gradient(ellipse at 95% 95%, rgba(230,240,255,0.8) 0 14%, transparent 50%),
+  linear-gradient(180deg, #fff6ef 0%, #f3fff8 60%, #effff7 100%);
+}
+.page{
+  display: flex;
+  justify-content: center;  /* căn ngang */
+  align-items: center;      /* căn dọc */
+  flex-direction: column;
+  height: 100vh;            /* full màn hình */
+}
+/* Trang sách */
+
+
+/* Logo */
+.logo{
+  width:300px;
+  height:300px;
+  margin:0 auto 20px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center
+}
+
+.logo img{
+  max-width:70%;
+}
+
+/* Tiêu đề */
+h1{
+  font-size: clamp(8px, 5vw, 26px);
+  color:rgb(48, 132, 236);
+  letter-spacing:1px;
+  margin-bottom:12px;
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  margin-top:-30px;
+}
+
+.subtitle{
+  font-size: clamp(8px, 5vw, 16px);
+  color:#7a4a1f;
+  margin-bottom:32px;
+  text-transform: uppercase;
+  font-weight: 700;
+  text-align: center;
+  color: red;
+}
+
+/* Nút */
+button{
+  border:none;
+  padding:14px 26px;
+  font-size:1rem;
+  font-weight:600;
+  background:#08CB00;
+  color:gold;
+  cursor:pointer;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+  transition:transform .25s ease, box-shadow .25s ease;
+  text-transform: uppercase;
+  display: flex;
+  
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 15px 30px rgba(0,0,0,.35)
+}
+
+/* Hiệu ứng lật sách */
+.leaving{
+  animation: exitPage 1s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+@keyframes exitPage{
+  0%{
+    transform:perspective(1200px) rotateY(0deg) scale(1);
+    opacity:1;
+  }
+  40%{
+    transform:perspective(1200px) rotateY(18deg) scale(.97);
+    box-shadow:-20px 0 40px rgba(0,0,0,.18);
+  }
+  100%{
+    transform:perspective(1200px) rotateY(45deg) scale(.88);
+    opacity:0;
+  }
+}
+
+/* Responsive */
+@media(max-width:480px){
+  h1{ font-size: clamp(8px, 5vw, 26px);}
+  .subtitle{
+  font-size: 14px;
+  color:#7a4a1f;
+  margin-bottom:32px;
+  text-transform: uppercase;
+  font-weight: 700;
+  text-align: center;
+  color: red;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="page" id="page">
+  <div class="logo">
+    <img src="./1. Trang bìa/Hình_Bác_Hồ-removebg-preview.png" alt="Logo">
+  </div>
+
+  <h1>Chào Mừng Các Đồng Chí </h1>
+  <div class="subtitle">
+    THAM QUAN PHÒNG HỒ CHÍ MINH
+    <p style="margin-top: 5px;"></p>
+  </div>
+   <img height="200px" style="margin-bottom: 30px;" src="./1. Trang bìa/Ảnh Phòng HCM.jpg" alt="">
+  <button id="backBtn"><img style="width: 25px; height: 25px;" src="./img/click-removebg-preview.png"/>Giới thiệu tổng quan</button>
+
+
+  <footer style="color: red;font-weight: 600;font-size:12px;margin-top: 30px;  text-align: center;">Tác giả: Thượng tá Phạm Văn Thuận</footer>
+</div>
+
+<script>
+const page = document.getElementById("page");
+const backBtn = document.getElementById("backBtn");
+const flipSound = new Audio("lat-sach.mp3");
+flipSound.volume = 0.4;
+
+backBtn.addEventListener("click", () => {
+  flipSound.currentTime = 0;
+  flipSound.play().catch(()=>{});
+
+  page.classList.add("leaving");
+
+  setTimeout(() => {
+    window.location.href = "gioithieu.html";
+  }, 1000);
+});
+</script>
+
+</body>
+</html>
