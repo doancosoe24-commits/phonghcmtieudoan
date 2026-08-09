@@ -511,277 +511,1277 @@ Trân trọng cảm ơn thủ trưởng và các đồng chí đã tham quan M�
       </div>
     </div>
 
-    <div class="playlist-body" id="playlistBody">
-      <ul class="playlist-list" id="trackList">
-        <!-- JS tạo danh sách -->
-      </ul>
-    </div>
+    <div class="playlist-body" id="playlistBody"> 
+      <ul class="playlist-list" id="trackList" role="list" > 
+        <!-- JavaScript sẽ tạo danh sách bài hát tại đây. Lưu ý: - Không tự phát khi mở trang. - Không autoplay. - Người dùng phải click vào bài hát. --> 
+        </ul> 
+      </div>
   </div>
 </div>
 
 <!-- Audio element -->
 <audio id="audio" preload="none"></audio>
 
+
 <script>
-/* === CHỈ SỬA / THÊM Ở ĐÂY: logic để trang biết mình đang ở mục nào và autoplay ===
-   Mọi HTML/CSS bên ngoài không thay đổi.
-*/
+/* =========================================================
+   PLAYLIST AUDIO
+   =========================================================
+   QUY TẮC:
 
-/* Danh sách bài đầy đủ (giữ cấu trúc page giống file của bạn) */
+   1. Mở trang -> KHÔNG tự phát
+   2. Không sử dụng autoplay=1
+   3. Click nút ▶ -> phát
+   4. Click bài có page -> chuyển trang, KHÔNG phát
+   5. Prev / Next -> chuyển trang, KHÔNG phát
+   6. Hết bài -> dừng
+   7. Repeat bật -> lặp lại bài hiện tại
+========================================================= */
+
+
+/* =========================================================
+   DANH SÁCH BÀI
+========================================================= */
+
 const tracks = [
-  // ví dụ: track 1 có page -> khi prev/next tới track 1 sẽ điều hướng
-  { title: "Giới thiệu tổng quan", src: "./audio/tải xuống (20).mp3", content:"Giới thiệu", page: "./gioithieu.html" },
-  { title: "Mảng ảnh 1: ĐẢNG CỘNG SẢN VIỆT NAM-NGƯỜI TỔ CHỨC VÀ LÃNH ĐẠO MỌI THẮNG LỢI CỦA CÁCH MẠNG VIỆT NAM", src: "./audio/3. Đề mục 1- Không gian khánh tiết.mp3", content:"Không gian khánh tiết", page: "./demuc1.html" },
-  { title: "Mảng ảnh 2: VIỆT NAM- ĐẤT NƯỚC, CON NGƯỜI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc2.html" },
-  { title: "Mảng ảnh 3: CHỦ TỊCH HỒ CHÍ MINH- CUỘC ĐỜI VÀ SỰ NGHIỆP",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc3.html" },
-  { title: "Mảng ảnh 4: QUÂN ĐỘI TA TRUNG VỚI ĐẢNG, HIẾU VỚI DÂN, SẴN SÀNG CHIẾN ĐẤU, HY SINH VÌ ĐỘC LẬP TỰ DO CỦA TỔ QUỐC, VÌ CNXH; NHIỆM VỤ NÀO CŨNG HOÀN THÀNH, KHÓ KHĂN NÀO CŨNG VƯỢT QUA, KẺ THÙ NÀO CŨNG ĐÁNH THẮNG",  src: "./audio/mảng 4.wav",  content:"Đề mục 1", page: "./demuc4.html" },
-  { title: "Mảng ảnh 5: TUỔI TRẺ QUÂN ĐỘI PHẤN ĐẤU XỨNG DANH “BỘ ĐỘI CỤ HỒ” THỜI KỲ MỚI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc5.html" },
-  { title: "Mảng ảnh 6: ĐƠN VỊ CHÚNG TÔI",  src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",  content:"Đề mục 1", page: "./demuc6.html" },
 
+  {
+    title: "Giới thiệu tổng quan",
+    src: "./audio/tải xuống (20).mp3",
+    content: "Giới thiệu",
+    page: "./gioithieu.html"
+  },
+
+  {
+    title: "Mảng ảnh 1: ĐẢNG CỘNG SẢN VIỆT NAM-NGƯỜI TỔ CHỨC VÀ LÃNH ĐẠO MỌI THẮNG LỢI CỦA CÁCH MẠNG VIỆT NAM",
+    src: "./audio/3. Đề mục 1- Không gian khánh tiết.mp3",
+    content: "Không gian khánh tiết",
+    page: "./demuc1.html"
+  },
+
+  {
+    title: "Mảng ảnh 2: VIỆT NAM- ĐẤT NƯỚC, CON NGƯỜI",
+    src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",
+    content: "Đề mục 1",
+    page: "./demuc2.html"
+  },
+
+  {
+    title: "Mảng ảnh 3: CHỦ TỊCH HỒ CHÍ MINH- CUỘC ĐỜI VÀ SỰ NGHIỆP",
+    src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",
+    content: "Đề mục 1",
+    page: "./demuc3.html"
+  },
+
+  {
+    title: "Mảng ảnh 4: QUÂN ĐỘI TA TRUNG VỚI ĐẢNG, HIẾU VỚI DÂN, SẴN SÀNG CHIẾN ĐẤU, HY SINH VÌ ĐỘC LẬP TỰ DO CỦA TỔ QUỐC, VÌ CNXH; NHIỆM VỤ NÀO CŨNG HOÀN THÀNH, KHÓ KHĂN NÀO CŨNG VƯỢT QUA, KẺ THÙ NÀO CŨNG ĐÁNH THẮNG",
+    src: "./audio/mảng 4.wav",
+    content: "Đề mục 1",
+    page: "./demuc4.html"
+  },
+
+  {
+    title: "Mảng ảnh 5: TUỔI TRẺ QUÂN ĐỘI PHẤN ĐẤU XỨNG DANH “BỘ ĐỘI CỤ HỒ” THỜI KỲ MỚI",
+    src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",
+    content: "Đề mục 1",
+    page: "./demuc5.html"
+  },
+
+  {
+    title: "Mảng ảnh 6: ĐƠN VỊ CHÚNG TÔI",
+    src: "./audio/5. Mảng ảnh 1- Đề mục 2.mp3",
+    content: "Đề mục 1",
+    page: "./demuc6.html"
+  }
 
 ];
 
-/* DOM elements (không đổi) */
-const audio = document.getElementById("audio");
-const playBtn = document.getElementById("play");
-const playIcon = document.getElementById("playIcon");
-const repeatBtn = document.getElementById("repeat");
-const prevBtn = document.getElementById("prev");
-const nextBtn = document.getElementById("next");
-const volumeBtn = document.getElementById("volumeBtn");
-const menuBtn = document.getElementById("menuBtn");
 
-const playlistOverlay = document.getElementById("playlistOverlay");
-const playlistModal = document.getElementById("playlistModal");
-const closeBtn = document.getElementById("closeBtn");
-const trackListEl = document.getElementById("trackList");
+/* =========================================================
+   DOM ELEMENTS
+========================================================= */
+
+const audio =
+  document.getElementById("audio");
+
+const playBtn =
+  document.getElementById("play");
+
+const playIcon =
+  document.getElementById("playIcon");
+
+const repeatBtn =
+  document.getElementById("repeat");
+
+const prevBtn =
+  document.getElementById("prev");
+
+const nextBtn =
+  document.getElementById("next");
+
+const volumeBtn =
+  document.getElementById("volumeBtn");
+
+const menuBtn =
+  document.getElementById("menuBtn");
+
+
+const playlistOverlay =
+  document.getElementById("playlistOverlay");
+
+const playlistModal =
+  document.getElementById("playlistModal");
+
+const closeBtn =
+  document.getElementById("closeBtn");
+
+const trackListEl =
+  document.getElementById("trackList");
+
+
+/* =========================================================
+   BIẾN
+========================================================= */
 
 let currentIndex = 0;
+
 let isRepeat = false;
 
-/* Helper: lấy tên file hiện tại (không bao gồm query string) */
+
+/* =========================================================
+   LẤY TÊN FILE TRANG HIỆN TẠI
+========================================================= */
+
 function currentFilename() {
-  const path = location.pathname;
-  const file = path.split('/').pop();
-  return file || 'index.html';
+
+  const path =
+    location.pathname;
+
+  const file =
+    path.split("/").pop();
+
+  return file || "index.html";
+
 }
 
-/* Helper: đọc query param */
-function getQueryParam(name) {
-  return new URLSearchParams(location.search).get(name);
-}
 
-/* Helper: thêm ?autoplay=1 nếu cần */
-function addAutoplayParam(page, autoplay) {
-  if (!autoplay) return page;
-  return page + (page.includes('?') ? '&' : '?') + 'autoplay=1';
-}
+/* =========================================================
+   RENDER PLAYLIST
+========================================================= */
 
-/* --- render playlist (giữ giống cấu trúc ban đầu) --- */
 function renderPlaylist() {
+
+  if (!trackListEl) return;
+
   trackListEl.innerHTML = "";
+
+
   tracks.forEach((t, i) => {
-    const li = document.createElement("li");
+
+    const li =
+      document.createElement("li");
+
     li.dataset.index = i;
 
-    const info = document.createElement("div");
-    info.className = "track-info";
 
-    const title = document.createElement("div");
-    title.className = "track-title";
-    title.textContent = t.title + (t.page ? " ▸" : "");
+    /* =====================================================
+       THÔNG TIN BÀI
+    ===================================================== */
 
-    const sub = document.createElement("div");
-    sub.className = "track-sub";
-    sub.textContent = `Bài ${i+1}`;
+    const info =
+      document.createElement("div");
+
+    info.className =
+      "track-info";
+
+
+    const title =
+      document.createElement("div");
+
+    title.className =
+      "track-title";
+
+    title.textContent =
+      t.title + (t.page ? " ▸" : "");
+
+
+    const sub =
+      document.createElement("div");
+
+    sub.className =
+      "track-sub";
+
+    sub.textContent =
+      `Bài ${i + 1}`;
+
 
     info.appendChild(title);
+
     info.appendChild(sub);
 
-    const btns = document.createElement("div");
-    btns.style.display = "flex";
-    btns.style.gap = "8px";
-    btns.style.alignItems = "center";
 
-    const playNow = document.createElement("button");
-    playNow.className = "circle-btn";
-    playNow.style.width = "40px";
-    playNow.style.height = "40px";
-    playNow.title = "Phát";
-    playNow.ariaLabel = "Phát";
-    playNow.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:#083c3f;"><polygon points="8,5 19,12 8,19"/></svg>';
-    playNow.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      loadTrack(i, true);
-    });
+    /* =====================================================
+       KHU VỰC NÚT
+    ===================================================== */
+
+    const btns =
+      document.createElement("div");
+
+    btns.style.display =
+      "flex";
+
+    btns.style.gap =
+      "8px";
+
+    btns.style.alignItems =
+      "center";
+
+
+    /* =====================================================
+       NÚT PHÁT
+    ===================================================== */
+
+    const playNow =
+      document.createElement("button");
+
+    playNow.className =
+      "circle-btn";
+
+    playNow.style.width =
+      "40px";
+
+    playNow.style.height =
+      "40px";
+
+    playNow.type =
+      "button";
+
+    playNow.title =
+      "Phát";
+
+    playNow.setAttribute(
+      "aria-label",
+      "Phát"
+    );
+
+
+    playNow.innerHTML = `
+      <svg
+        viewBox="0 0 24 24"
+        style="
+          width:18px;
+          height:18px;
+          fill:#083c3f;
+        "
+      >
+        <polygon
+          points="8,5 19,12 8,19"
+        />
+      </svg>
+    `;
+
+
+    /* =====================================================
+       CLICK NÚT PHÁT
+       -> CHỈ KHI NGƯỜI DÙNG CLICK MỚI PHÁT
+    ===================================================== */
+
+    playNow.addEventListener(
+      "click",
+      function (event) {
+
+        event.stopPropagation();
+
+        loadTrack(i, true);
+
+      }
+    );
+
 
     btns.appendChild(playNow);
+
+
     li.appendChild(info);
+
     li.appendChild(btns);
 
-    li.addEventListener("click", () => {
-      const track = tracks[i];
-      if (track.page) {
-        // nếu có page -> điều hướng kèm autoplay để trang đích tự phát
-        window.location.href = addAutoplayParam(track.page, true);
-      } else {
-        loadTrack(i, true);
+
+    /* =====================================================
+       CLICK VÀO DÒNG BÀI
+    ===================================================== */
+
+    li.addEventListener(
+      "click",
+      function () {
+
+        const track =
+          tracks[i];
+
+
+        /*
+         * Có page:
+         *
+         * CHỈ CHUYỂN TRANG.
+         *
+         * KHÔNG thêm autoplay=1.
+         */
+
+        if (track.page) {
+
+          window.location.href =
+            track.page;
+
+          return;
+
+        }
+
+
+        /*
+         * Không có page:
+         *
+         * Click -> phát.
+         */
+
+        loadTrack(
+          i,
+          true
+        );
+
         closePlaylist();
+
       }
-    });
+    );
+
 
     trackListEl.appendChild(li);
+
   });
+
 }
 
-/* Highlight hiện tại */
+
+/* =========================================================
+   HIGHLIGHT BÀI HIỆN TẠI
+========================================================= */
+
 function highlightCurrent() {
-  const items = trackListEl.querySelectorAll("li");
-  items.forEach(li => li.classList.remove("active"));
-  const cur = trackListEl.querySelector(`li[data-index="${currentIndex}"]`);
-  if (cur) cur.classList.add("active");
-}
 
-/* Load track theo index */
-function loadTrack(index, playNow = false) {
-  if (index < 0 || index >= tracks.length) return;
-  currentIndex = index;
-  audio.src = tracks[currentIndex].src;
-  highlightCurrent();
-  if (playNow) {
-    audio.play().catch(()=>{/* bị chặn autoplay có thể xảy ra */});
-    setPlayIcon(true);
-  } else {
-    setPlayIcon(false);
+  if (!trackListEl) return;
+
+
+  const items =
+    trackListEl.querySelectorAll("li");
+
+
+  items.forEach(
+    function (li) {
+
+      li.classList.remove(
+        "active"
+      );
+
+    }
+  );
+
+
+  const current =
+    trackListEl.querySelector(
+      `li[data-index="${currentIndex}"]`
+    );
+
+
+  if (current) {
+
+    current.classList.add(
+      "active"
+    );
+
   }
+
 }
 
-/* Play/pause */
-function togglePlay() {
-  if (audio.paused) {
-    audio.play().catch(()=>{});
-    setPlayIcon(true);
-  } else {
-    audio.pause();
-    setPlayIcon(false);
-  }
-}
 
-/* Hiển thị icon play/pause */
-function setPlayIcon(playing) {
-  if (playing) {
-    playIcon.innerHTML = '<rect x="7" y="6" width="3" height="12"/><rect x="14" y="6" width="3" height="12"/>';
-  } else {
-    playIcon.innerHTML = '<polygon points="8,5 19,12 8,19"/>';
-  }
-}
+/* =========================================================
+   LOAD TRACK
+========================================================= */
 
-/* Prev/Next: wrap-around; nếu target có page -> điều hướng kèm autoplay */
-function prevTrack(){
-  let newIndex = currentIndex - 1;
-  if (newIndex < 0) newIndex = tracks.length - 1; // wrap to last
-  const target = tracks[newIndex];
-  if (target && target.page) {
-    window.location.href = addAutoplayParam(target.page, true);
-  } else {
-    loadTrack(newIndex, true);
-  }
-}
+function loadTrack(
+  index,
+  playNow = false
+) {
 
-function nextTrack(){
-  let newIndex = currentIndex + 1;
-  if (newIndex >= tracks.length) newIndex = 0; // wrap to first
-  const target = tracks[newIndex];
-  if (target && target.page) {
-    window.location.href = addAutoplayParam(target.page, true);
-  } else {
-    loadTrack(newIndex, true);
-  }
-}
-
-/* Khi audio kết thúc */
-audio.addEventListener("ended", ()=>{
-  if (isRepeat) {
-    audio.currentTime = 0;
-    audio.play();
+  if (
+    index < 0 ||
+    index >= tracks.length
+  ) {
     return;
   }
-  const nextIndex = (currentIndex + 1) % tracks.length;
-  const target = tracks[nextIndex];
-  if (target && target.page) {
-    window.location.href = addAutoplayParam(target.page, true);
-  } else {
-    loadTrack(nextIndex, true);
-  }
-});
 
-/* Repeat toggle */
-repeatBtn.onclick = ()=> {
-  isRepeat = !isRepeat;
-  audio.loop = false;
-  repeatBtn.style.background = isRepeat ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
-};
 
-/* Hook up buttons */
-playBtn.onclick = togglePlay;
-prevBtn.onclick = prevTrack;
-nextBtn.onclick = nextTrack;
+  currentIndex =
+    index;
 
-volumeBtn.onclick = ()=> {
-  audio.muted = !audio.muted;
-  volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)";
-};
 
-/* Playlist open/close */
-menuBtn.onclick = (e)=> { e.stopPropagation(); openPlaylist(); };
-closeBtn.onclick = (e)=> { e.stopPropagation(); closePlaylist(); };
+  /*
+   * Dừng audio hiện tại
+   */
 
-function openPlaylist(){
-  playlistOverlay.classList.add("open");
-  playlistOverlay.setAttribute("aria-hidden", "false");
-  closeBtn.focus();
-}
+  audio.pause();
 
-function closePlaylist(){
-  playlistOverlay.classList.remove("open");
-  playlistOverlay.setAttribute("aria-hidden", "true");
-  menuBtn.focus();
-}
 
-/* Click ngoài modal đóng */
-playlistOverlay.addEventListener("click", (e) => {
-  if(!playlistModal.contains(e.target)) closePlaylist();
-});
-playlistModal.addEventListener("click", (e) => e.stopPropagation());
+  /*
+   * Đổi source
+   */
 
-/* Keyboard */
-document.addEventListener("keydown", (e)=>{
-  if(e.code === "Space") { e.preventDefault(); togglePlay(); }
-  else if (e.key && e.key.toLowerCase() === "m") { audio.muted = !audio.muted; volumeBtn.style.background = audio.muted ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)"; }
-  else if (e.code === "ArrowRight") nextTrack();
-  else if (e.code === "ArrowLeft") prevTrack();
-  else if (e.code === "Escape" && playlistOverlay.classList.contains("open")) closePlaylist();
-});
+  audio.src =
+    tracks[currentIndex].src;
 
-/* === INIT: render playlist, detect current page, set currentIndex, autoplay nếu có param === */
-function init() {
-  renderPlaylist();
 
-  const file = currentFilename(); // ex: demuc1.html
-  // tìm track có page trùng file (so sánh basename)
-  const idx = tracks.findIndex(t => t.page && t.page.split('/').pop() === file);
-  currentIndex = (idx >= 0) ? idx : 0;
+  /*
+   * TUYỆT ĐỐI KHÔNG AUTOPLAY
+   */
+
+  audio.autoplay =
+    false;
+
+
+  audio.removeAttribute(
+    "autoplay"
+  );
+
+
+  /*
+   * Load audio
+   */
+
+  audio.load();
+
+
+  /*
+   * Highlight
+   */
 
   highlightCurrent();
 
-  const shouldAuto = getQueryParam('autoplay') === '1';
-  loadTrack(currentIndex, shouldAuto);
+
+  /*
+   * Chỉ phát nếu hàm được gọi
+   * bởi hành động người dùng.
+   */
+
+  if (playNow === true) {
+
+    audio.play()
+      .then(
+        function () {
+
+          setPlayIcon(true);
+
+        }
+      )
+      .catch(
+        function (error) {
+
+          console.warn(
+            "Không thể phát audio:",
+            error
+          );
+
+          setPlayIcon(false);
+
+        }
+      );
+
+  }
+
+  else {
+
+    setPlayIcon(false);
+
+  }
+
 }
+
+
+/* =========================================================
+   PLAY / PAUSE
+========================================================= */
+
+function togglePlay() {
+
+  /*
+   * Nếu chưa có source
+   * thì chọn bài hiện tại và phát.
+   */
+
+  if (!audio.src) {
+
+    loadTrack(
+      currentIndex,
+      true
+    );
+
+    return;
+
+  }
+
+
+  /*
+   * Đang dừng
+   * -> người dùng click Play
+   */
+
+  if (audio.paused) {
+
+    audio.play()
+      .then(
+        function () {
+
+          setPlayIcon(true);
+
+        }
+      )
+      .catch(
+        function () {
+
+          setPlayIcon(false);
+
+        }
+      );
+
+  }
+
+  else {
+
+    /*
+     * Đang phát
+     * -> Pause
+     */
+
+    audio.pause();
+
+    setPlayIcon(false);
+
+  }
+
+}
+
+
+/* =========================================================
+   PLAY ICON
+========================================================= */
+
+function setPlayIcon(
+  playing
+) {
+
+  if (!playIcon) return;
+
+
+  if (playing) {
+
+    playIcon.innerHTML = `
+      <rect
+        x="7"
+        y="6"
+        width="3"
+        height="12"
+      />
+
+      <rect
+        x="14"
+        y="6"
+        width="3"
+        height="12"
+      />
+    `;
+
+  }
+
+  else {
+
+    playIcon.innerHTML = `
+      <polygon
+        points="8,5 19,12 8,19"
+      />
+    `;
+
+  }
+
+}
+
+
+/* =========================================================
+   PREVIOUS
+   -> CHUYỂN TRANG NHƯNG KHÔNG AUTOPLAY
+========================================================= */
+
+function prevTrack() {
+
+  let newIndex =
+    currentIndex - 1;
+
+
+  if (newIndex < 0) {
+
+    newIndex =
+      tracks.length - 1;
+
+  }
+
+
+  const target =
+    tracks[newIndex];
+
+
+  if (
+    target &&
+    target.page
+  ) {
+
+    /*
+     * Không còn:
+     *
+     * addAutoplayParam()
+     *
+     * ?autoplay=1
+     */
+
+    window.location.href =
+      target.page;
+
+  }
+
+  else {
+
+    /*
+     * Chỉ load bài,
+     * KHÔNG phát.
+     */
+
+    loadTrack(
+      newIndex,
+      false
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   NEXT
+   -> CHUYỂN TRANG NHƯNG KHÔNG AUTOPLAY
+========================================================= */
+
+function nextTrack() {
+
+  let newIndex =
+    currentIndex + 1;
+
+
+  if (
+    newIndex >= tracks.length
+  ) {
+
+    newIndex = 0;
+
+  }
+
+
+  const target =
+    tracks[newIndex];
+
+
+  if (
+    target &&
+    target.page
+  ) {
+
+    /*
+     * Không autoplay.
+     */
+
+    window.location.href =
+      target.page;
+
+  }
+
+  else {
+
+    /*
+     * Chỉ load,
+     * không phát.
+     */
+
+    loadTrack(
+      newIndex,
+      false
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   AUDIO KẾT THÚC
+========================================================= */
+
+audio.addEventListener(
+  "ended",
+  function () {
+
+    /*
+     * Repeat bật:
+     * lặp lại chính bài hiện tại.
+     */
+
+    if (isRepeat) {
+
+      audio.currentTime = 0;
+
+
+      audio.play()
+        .catch(
+          function () {}
+        );
+
+
+      return;
+
+    }
+
+
+    /*
+     * Repeat tắt:
+     *
+     * DỪNG HOÀN TOÀN.
+     *
+     * KHÔNG NEXT.
+     * KHÔNG CHUYỂN TRANG.
+     * KHÔNG PLAY BÀI KHÁC.
+     */
+
+    setPlayIcon(false);
+
+  }
+);
+
+
+/* =========================================================
+   AUDIO PLAY
+========================================================= */
+
+audio.addEventListener(
+  "play",
+  function () {
+
+    setPlayIcon(true);
+
+  }
+);
+
+
+/* =========================================================
+   AUDIO PAUSE
+========================================================= */
+
+audio.addEventListener(
+  "pause",
+  function () {
+
+    if (!audio.ended) {
+
+      setPlayIcon(false);
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   REPEAT
+========================================================= */
+
+if (repeatBtn) {
+
+  repeatBtn.onclick =
+    function () {
+
+      isRepeat =
+        !isRepeat;
+
+
+      /*
+       * Không sử dụng audio.loop
+       * vì chúng ta tự xử lý ended.
+       */
+
+      audio.loop =
+        false;
+
+
+      repeatBtn.style.background =
+        isRepeat
+          ? "rgba(255,255,255,0.6)"
+          : "rgba(255,255,255,0.25)";
+
+    };
+
+}
+
+
+/* =========================================================
+   BUTTON PLAY
+========================================================= */
+
+if (playBtn) {
+
+  playBtn.onclick =
+    function () {
+
+      togglePlay();
+
+    };
+
+}
+
+
+/* =========================================================
+   BUTTON PREVIOUS
+========================================================= */
+
+if (prevBtn) {
+
+  prevBtn.onclick =
+    function () {
+
+      prevTrack();
+
+    };
+
+}
+
+
+/* =========================================================
+   BUTTON NEXT
+========================================================= */
+
+if (nextBtn) {
+
+  nextBtn.onclick =
+    function () {
+
+      nextTrack();
+
+    };
+
+}
+
+
+/* =========================================================
+   VOLUME
+========================================================= */
+
+if (volumeBtn) {
+
+  volumeBtn.onclick =
+    function () {
+
+      audio.muted =
+        !audio.muted;
+
+
+      volumeBtn.style.background =
+        audio.muted
+          ? "rgba(255,255,255,0.6)"
+          : "rgba(255,255,255,0.25)";
+
+    };
+
+}
+
+
+/* =========================================================
+   PLAYLIST OPEN
+========================================================= */
+
+if (menuBtn) {
+
+  menuBtn.onclick =
+    function (event) {
+
+      event.stopPropagation();
+
+      openPlaylist();
+
+    };
+
+}
+
+
+/* =========================================================
+   PLAYLIST CLOSE
+========================================================= */
+
+if (closeBtn) {
+
+  closeBtn.onclick =
+    function (event) {
+
+      event.stopPropagation();
+
+      closePlaylist();
+
+    };
+
+}
+
+
+/* =========================================================
+   OPEN PLAYLIST
+========================================================= */
+
+function openPlaylist() {
+
+  if (!playlistOverlay) return;
+
+
+  playlistOverlay.classList.add(
+    "open"
+  );
+
+
+  playlistOverlay.setAttribute(
+    "aria-hidden",
+    "false"
+  );
+
+
+  if (closeBtn) {
+
+    closeBtn.focus();
+
+  }
+
+}
+
+
+/* =========================================================
+   CLOSE PLAYLIST
+========================================================= */
+
+function closePlaylist() {
+
+  if (!playlistOverlay) return;
+
+
+  playlistOverlay.classList.remove(
+    "open"
+  );
+
+
+  playlistOverlay.setAttribute(
+    "aria-hidden",
+    "true"
+  );
+
+
+  if (menuBtn) {
+
+    menuBtn.focus();
+
+  }
+
+}
+
+
+/* =========================================================
+   CLICK NGOÀI PLAYLIST
+========================================================= */
+
+if (playlistOverlay) {
+
+  playlistOverlay.addEventListener(
+    "click",
+    function (event) {
+
+      if (
+        playlistModal &&
+        !playlistModal.contains(
+          event.target
+        )
+      ) {
+
+        closePlaylist();
+
+      }
+
+    }
+  );
+
+}
+
+
+/* =========================================================
+   CLICK TRONG MODAL
+========================================================= */
+
+if (playlistModal) {
+
+  playlistModal.addEventListener(
+    "click",
+    function (event) {
+
+      event.stopPropagation();
+
+    }
+  );
+
+}
+
+
+/* =========================================================
+   KEYBOARD
+========================================================= */
+
+document.addEventListener(
+  "keydown",
+  function (event) {
+
+    /*
+     * Space
+     */
+
+    if (
+      event.code === "Space"
+    ) {
+
+      /*
+       * Nếu đang nhập input
+       * không điều khiển audio.
+       */
+
+      const tag =
+        document.activeElement
+          ?.tagName
+          ?.toLowerCase();
+
+
+      if (
+        tag === "input" ||
+        tag === "textarea"
+      ) {
+
+        return;
+
+      }
+
+
+      event.preventDefault();
+
+      togglePlay();
+
+    }
+
+
+    /*
+     * M = mute
+     */
+
+    else if (
+      event.key &&
+      event.key.toLowerCase() === "m"
+    ) {
+
+      audio.muted =
+        !audio.muted;
+
+
+      if (volumeBtn) {
+
+        volumeBtn.style.background =
+          audio.muted
+            ? "rgba(255,255,255,0.6)"
+            : "rgba(255,255,255,0.25)";
+
+      }
+
+    }
+
+
+    /*
+     * Arrow Right
+     */
+
+    else if (
+      event.code === "ArrowRight"
+    ) {
+
+      nextTrack();
+
+    }
+
+
+    /*
+     * Arrow Left
+     */
+
+    else if (
+      event.code === "ArrowLeft"
+    ) {
+
+      prevTrack();
+
+    }
+
+
+    /*
+     * Escape
+     */
+
+    else if (
+      event.code === "Escape" &&
+      playlistOverlay &&
+      playlistOverlay.classList.contains(
+        "open"
+      )
+    ) {
+
+      closePlaylist();
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   INIT
+========================================================= */
+
+function init() {
+
+  /*
+   * Render playlist
+   */
+
+  renderPlaylist();
+
+
+  /*
+   * Xác định trang hiện tại
+   *
+   * Ví dụ:
+   *
+   * demuc1.html
+   *
+   * sẽ tìm:
+   *
+   * page: "./demuc1.html"
+   */
+
+  const file =
+    currentFilename();
+
+
+  const idx =
+    tracks.findIndex(
+      function (t) {
+
+        return (
+          t.page &&
+          t.page
+            .split("/")
+            .pop() === file
+        );
+
+      }
+    );
+
+
+  if (idx >= 0) {
+
+    currentIndex =
+      idx;
+
+  }
+
+  else {
+
+    currentIndex =
+      0;
+
+  }
+
+
+  /*
+   * Highlight bài hiện tại
+   */
+
+  highlightCurrent();
+
+
+  /*
+   * =====================================================
+   * QUAN TRỌNG NHẤT
+   *
+   * KHÔNG AUTOPLAY
+   *
+   * Không:
+   *   getQueryParam()
+   *
+   * Không:
+   *   ?autoplay=1
+   *
+   * Không:
+   *   audio.play()
+   *
+   * Không:
+   *   loadTrack(..., true)
+   *
+   * =====================================================
+   */
+
+
+  /*
+   * Chỉ đặt source để biết bài hiện tại.
+   * KHÔNG phát.
+   */
+
+  audio.src =
+    tracks[currentIndex].src;
+
+
+  audio.autoplay =
+    false;
+
+
+  audio.removeAttribute(
+    "autoplay"
+  );
+
+
+  /*
+   * Không cần gọi audio.play()
+   */
+
+  setPlayIcon(false);
+
+}
+
+
+/* =========================================================
+   START
+========================================================= */
 
 init();
 
-/* === KẾT THÚC PHẦN SCRIPT SỬA === */
 </script>
+
+
 
 </body>
 </html>
